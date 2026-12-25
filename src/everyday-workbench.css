@@ -1,0 +1,78 @@
+/* Everyday Workbench: shared light theme, category accents, and accessible motion. */
+:root:not([data-theme="dark"]) {
+  --page:#f7f7f2; --surface:#fff; --surface-soft:#edf1e9;
+  --ink:#202c2a; --muted:#53655e; --border:#dce3dc;
+  --accent:#16634e; --accent-soft:#e2efe5; --focus:#16634e;
+  --lime:#e1efbc; --orange:#bf704b; --shadow:0 8px 25px #223d2910;
+  --display:Space,system-ui,sans-serif;
+  color-scheme:light;
+}
+:root:not([data-theme="dark"]) .site-app {background:var(--page)}
+:root:not([data-theme="dark"]) .site-header {background:var(--surface);border-color:var(--border);backdrop-filter:none}
+:root:not([data-theme="dark"]) .header-search {border-radius:8px}
+:root:not([data-theme="dark"]) .experience h1 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.04}
+:root:not([data-theme="dark"]) .experience h1 em {color:var(--accent);background:none;font-style:italic}
+:root:not([data-theme="dark"]) .experience-actions .experience-primary,
+:root:not([data-theme="dark"]) .daily-primary,
+:root:not([data-theme="dark"]) .studio-primary,
+:root:not([data-theme="dark"]) .tool-panel button[class*="bg-gradient"],
+:root:not([data-theme="dark"]) .quick-launch {
+  background:#16634e!important;color:#fff!important;border-color:#16634e!important;box-shadow:0 4px 12px #16634e18!important
+}
+:root:not([data-theme="dark"]) .experience-actions .experience-primary:hover,
+:root:not([data-theme="dark"]) .daily-primary:hover,
+:root:not([data-theme="dark"]) .studio-primary:hover:not(:disabled),
+:root:not([data-theme="dark"]) .quick-launch:hover {background:#104b3b!important}
+:root:not([data-theme="dark"]) .motion-world {background-color:#e5eddf;background-image:radial-gradient(#b2c6b2 1px,transparent 1px);background-size:22px 22px;border-radius:18px;max-width:100%}
+:root:not([data-theme="dark"]) .world-glow {background:none}
+:root:not([data-theme="dark"]) .world-ring {border-color:#b8cbb5;box-shadow:none}
+:root:not([data-theme="dark"]) .world-photo,
+:root:not([data-theme="dark"]) .world-file,
+:root:not([data-theme="dark"]) .world-day {border:1px solid #cbd8cb;border-radius:14px;box-shadow:0 12px 28px #254c351b}
+:root:not([data-theme="dark"]) .world-file {background:#fff9ed;color:#26392f}
+:root:not([data-theme="dark"]) .world-file small {color:#53655e}
+:root:not([data-theme="dark"]) .world-file > svg:first-child {color:#a34f36}
+:root:not([data-theme="dark"]) .world-day {background:#e1efbc;color:#244d37}
+:root:not([data-theme="dark"]) .world-orb {color:#86a68b!important}
+:root:not([data-theme="dark"]) .catalog-card,
+:root:not([data-theme="dark"]) .workspace-tool,
+:root:not([data-theme="dark"]) .workspace-help,
+:root:not([data-theme="dark"]) .category-sidebar,
+:root:not([data-theme="dark"]) .hub-panel,
+:root:not([data-theme="dark"]) .daily-tool,
+:root:not([data-theme="dark"]) .policy-document,
+:root:not([data-theme="dark"]) .article-section {border-radius:12px;border-color:var(--border);box-shadow:var(--shadow)}
+:root:not([data-theme="dark"]) .catalog-card:hover {border-color:#8ead99!important;box-shadow:0 12px 25px #223d2915;transform:translateY(-3px)}
+:root:not([data-theme="dark"]) .card-open,
+:root:not([data-theme="dark"]) .home-grid .catalog-card .card-open {color:var(--ink)}
+:root:not([data-theme="dark"]) .card-favourite.is-saved {color:#16634e!important}
+:root:not([data-theme="dark"]) .workspace-title {background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--category-accent,#16634e);border-radius:12px}
+:root:not([data-theme="dark"]) .category-sidebar a.selected,
+:root:not([data-theme="dark"]) .category-sidebar a.selected:hover {background:var(--accent-soft);color:var(--accent)}
+:root:not([data-theme="dark"]) :is(.card-image,[data-tool-category="image"]) {--category-tint:#e2efe5;--category-accent:#16634e}
+:root:not([data-theme="dark"]) :is(.card-pdf,.card-document,[data-tool-category="pdf"],[data-tool-category="document"]) {--category-tint:#f9e4d4;--category-accent:#9b462c}
+:root:not([data-theme="dark"]) :is(.card-text,.card-developer,.card-ai,[data-tool-category="text"],[data-tool-category="developer"],[data-tool-category="ai"]) {--category-tint:#dbe8fa;--category-accent:#315981}
+:root:not([data-theme="dark"]) :is(.card-health,.card-lifestyle,.card-finance,[data-tool-category="health"],[data-tool-category="lifestyle"],[data-tool-category="finance"]) {--category-tint:#e1efbc;--category-accent:#405d29}
+:root:not([data-theme="dark"]) :is(.card-facebook,.card-instagram,.card-youtube,[data-tool-category="facebook"],[data-tool-category="instagram"],[data-tool-category="youtube"]) {--category-tint:#f4e0df;--category-accent:#884b56}
+:root:not([data-theme="dark"]) .catalog-card .tool-icon {background:var(--category-tint,var(--accent-soft))!important;color:var(--category-accent,var(--accent))!important}
+:root:not([data-theme="dark"]) .workspace-tool-identity {color:var(--category-accent,var(--accent))}
+:root:not([data-theme="dark"]) .daily-dashboard-stats > a {background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border);border-radius:12px}
+:root:not([data-theme="dark"]) .daily-dashboard-stats > a :is(span,small,strong) {color:var(--ink)!important}
+:root:not([data-theme="dark"]) .studio-preview-stage {background-color:#f2f5ef}
+:root:not([data-theme="dark"]) .site-footer {border-color:var(--border)}
+:root:not([data-theme="dark"]) .startup-intro {background:var(--page)}
+:root:not([data-theme="dark"]) .site-announcement {background:#16634e}
+.site-app :is(a,button,input,textarea,select):focus-visible {outline:2px solid var(--focus,var(--accent));outline-offset:3px}
+.site-app :is(.toolbar-button,.daily-primary,.daily-secondary,.studio-primary,.studio-secondary) {min-height:44px}
+@media (prefers-reduced-motion:no-preference) {
+  .workspace-title,.directory-heading,.content-page:not(.directory-section) {animation:workbench-arrive .22s ease-out both}
+  @keyframes workbench-arrive {from {opacity:.8;transform:translateY(4px)} to {opacity:1;transform:translateY(0)}}
+}
+@media (max-width:760px) {
+  :root:not([data-theme="dark"]) .experience h1 {font-size:clamp(38px,10vw,54px)}
+  :root:not([data-theme="dark"]) .motion-world {overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce) {
+  .site-app *,.site-app *::before,.site-app *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .site-app :is(.catalog-card,.icon-button,.category-tiles>a):hover {transform:none!important}
+}

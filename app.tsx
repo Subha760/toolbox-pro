@@ -1417,23 +1417,51 @@ function RegexTool() {
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
 
+  const [busy, setBusy] = useState(false);
+  const job = useRef<{ worker: Worker; timer: number } | null>(null);
+  const stop = () => {
+    if (job.current) {
+      window.clearTimeout(job.current.timer);
+      job.current.worker.terminate();
+      job.current = null;
+    }
+  };
+  useEffect(() => () => {
+    if (job.current) {
+      window.clearTimeout(job.current.timer);
+      job.current.worker.terminate();
+      job.current = null;
+    }
+  }, []);
   const run = () => {
+    stop();
+    setError("");
+    setResult("");
+    if (pattern.length > 2000 || text.length > 200000) {
+      setError("Limit patterns to 2,000 characters and input to 200,000 characters.");
+      setBusy(false);
+      return;
+    }
     try {
-      const regex = new RegExp(pattern, flags);
-      const found = regex.global
-        ? Array.from(text.matchAll(regex))
-        : [regex.exec(text)].filter((match): match is RegExpExecArray =>
-            Boolean(match),
-          );
-      const matches = found.map(
-        (match, index) =>
-          `${index + 1}. ${JSON.stringify(match[0])} @ index ${match.index}`,
-      );
-      setResult(matches.length ? matches.join("\n") : "No match found.");
-      setError("");
+      const worker = new Worker(new URL("./src/regex-worker.js", import.meta.url), { type: "module" });
+      const finish = (message: string, output = "") => {
+        if (job.current?.worker !== worker) return;
+        stop();
+        setBusy(false);
+        setError(message);
+        setResult(output);
+      };
+      const timer = window.setTimeout(() => finish("Regex took too long. Try a simpler pattern."), 1500);
+      job.current = { worker, timer };
+      setBusy(true);
+      worker.onmessage = (event: MessageEvent<{ error?: string; result?: string }>) =>
+        finish(event.data.error || "", event.data.result || "");
+      worker.onerror = () => finish("Regex worker could not run.");
+      worker.postMessage({ pattern, flags, text });
     } catch {
-      setResult("");
-      setError("Invalid regex pattern or flags.");
+      stop();
+      setBusy(false);
+      setError("Regex worker is unavailable in this browser.");
     }
   };
 
@@ -1463,9 +1491,10 @@ function RegexTool() {
         placeholder="Test text"
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={run} className={primaryBtn}>
-          Test Regex
+        <button type="button" onClick={run} className={primaryBtn} disabled={busy}>
+          {busy ? "Testing…" : "Test Regex"}
         </button>
+        {busy && <button type="button" onClick={() => { stop(); setBusy(false); setError("Regex cancelled."); }} className="toolbar-button">Cancel</button>}
         <CopyButton text={result} label="Copy Matches" />
       </div>
       {error ? (
@@ -2724,7 +2753,7 @@ function PdfTool({ mode }: { mode: string }) {
           "toolinger-compressed.pdf",
         );
         setInfo(
-          `Compressed PDF exported (${(bytes.byteLength / 1024).toFixed(1)} KB). Original: ${(first.size / 1024).toFixed(1)} KB.`,
+          `PDF re-saved (${(bytes.byteLength / 1024).toFixed(1)} KB). Original: ${(first.size / 1024).toFixed(1)} KB. ${bytes.byteLength < first.size ? "Size reduced." : "No size reduction; keep the original if size matters."}`,
         );
         return;
       }
@@ -4430,17 +4459,17 @@ function App() {
   });
   const [sort, setSort] = useState("popular");
   const searchRef = useRef<HTMLInputElement>(null);
-  const activeTool = route.startsWith("tools/")
+  const activeTool = /^tools\/[a-z0-9-]+$/.test(route)
     ? TOOL_LIST.find((t) => t.id === route.split("/")[1])
     : undefined;
   const community = useCommunity(activeTool?.id);
-  const category = route.startsWith("categories/")
+  const category = /^categories\/[a-z0-9-]+$/.test(route)
     ? route.split("/")[1]
     : route === "saved"
       ? "favourites"
       : "all";
   const guide = GUIDES.find((g) => route === `guides/${g.slug}`);
-  const policy = LEGAL_CONTENT[route];
+  const policy = Object.hasOwn(LEGAL_CONTENT, route) ? LEGAL_CONTENT[route] : undefined;
   const known =
     [
       "",
@@ -4453,7 +4482,7 @@ function App() {
     ].includes(route) ||
     Boolean(activeTool) ||
     Boolean(guide) ||
-    (route.startsWith("categories/") && category in CATEGORY_LABELS);
+    (/^categories\/[a-z0-9-]+$/.test(route) && Object.hasOwn(CATEGORY_LABELS, category));
   const tools = TOOL_LIST.filter(
     (t) =>
       (category === "all" ||
@@ -4783,7 +4812,7 @@ function App() {
       )}
       <main id="main-content" tabIndex={-1}>
         {activeTool ? (
-          <div className="workspace-layout page-width">
+          <div className="workspace-layout page-width" data-tool-category={activeTool.category}>
             <nav className="workspace-breadcrumb" aria-label="Breadcrumb">
               <a href={routeHref("tools/")}>All tools</a>
               <span>/</span>

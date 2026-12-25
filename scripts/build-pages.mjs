@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import ts from "typescript";
+import { createHash } from "node:crypto";
 const load = async (path) => {
   const source = await readFile(path, "utf8");
   const js = ts.transpileModule(source, {
@@ -30,6 +31,9 @@ const escape = (s) =>
       ],
   );
 const template = await readFile("dist/index.html", "utf8");
+const worker = await readFile("public/sw.js", "utf8");
+const cacheVersion = createHash("sha256").update(template).update(worker).digest("hex").slice(0, 16);
+await writeFile("dist/sw.js", worker.replace("toolinger-v7", `toolinger-${cacheVersion}`));
 const pages = [];
 const add = (path, title, description, body, type = "WebPage") =>
   pages.push({ path, title, description, body, type });

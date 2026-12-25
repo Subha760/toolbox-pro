@@ -9,6 +9,7 @@ import "./styles.css";
 import "./src/workbench.css";
 import "./src/home-experience.css";
 import "./src/tool-polish.css";
+import "./src/everyday-workbench.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

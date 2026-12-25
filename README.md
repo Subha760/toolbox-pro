@@ -21,13 +21,13 @@ The browser AI dependency includes optional Node CUDA binaries, which are not ne
 
 The directory includes search, category filters, favourite and recent tools, persistent light/dark themes and dedicated `/tools/tool-id/` URLs (legacy hash links still work). Text utilities include optional examples. Switching tools clears unsaved input; Notepad explicitly saves its text on the current device. The Reset control resets the current workspace. Preferences can be cleared from Privacy choices.
 
-Tool processing happens locally. AI downloads libraries and models on first use; the inputs stay in the browser. There are no active advertising or analytics scripts. Policies live in `src/policies.ts`; keep them synchronized with actual features. Support contact: help@choicematrix.in.
+Tool processing happens locally. AI downloads libraries and models on first use; the inputs stay in the browser. Advertising is disabled by default. Optional usage measurement is implemented in the community module and requires an opt-in; files and tool inputs are not included. Policies live in `src/policies.ts`; keep them synchronized with actual features. Support contact: help@choicematrix.in.
 
 PDF, QR, formatting and AI libraries load when needed. A service worker provides cached same-origin app assets for repeat visits. The photo studio serves MODNet and its CPU WASM runtime from Toolinger; its first use downloads approximately 40 MB, then caches those files. AI model downloads require internet access and a capable browser.
 
 ## Pages and daily-life tools
 
-The production build generates 167 standalone pages: home, directory, categories, individual tools, daily dashboard, saved tools, guides, backups and eight policy pages. Each page has canonical metadata; policies and guides remain readable without JavaScript. See `dist/routes.json`, `dist/sitemap.xml` and `scripts/build-pages.mjs`. The deployed base path is `/toolbox-pro/`; development uses `/`.
+The production build generates 167 standalone pages: home, directory, categories, individual tools, daily dashboard, saved tools, guides, backups and eight policy pages. Each page has canonical metadata; policies and guides remain readable without JavaScript. See `dist/routes.json`, `dist/sitemap.xml` and `scripts/build-pages.mjs`. The GitHub project build uses `/toolbox-pro/`; production CI builds root-path assets for `https://tools.choicematrix.in/`. Development uses `/`.
 
 Fourteen daily-life tools include tasks, habits, expenses, shopping, focus sessions, hydration, meal planning, savings, bill splitting, recipe scaling, date arithmetic, world clocks, unit prices and packing lists. Saved data stays in local storage on this device. My space exports JSON backups and validates imported sections before asking users to restore. Meal ingredients feed the shared shopping list. Monetary calculations use integer cents; timers use elapsed deadlines. Image filters use a dedicated Web Worker.
 
@@ -49,4 +49,4 @@ Browser coverage exercises all 134 tools with sample input or, for the four loca
 
 ## Workbench visual identity
 
-The interface uses self-hosted Syne and Space Grotesk fonts, warm paper, cobalt, orange and lime, layered tool artwork, tactile hover states and a moving type ribbon. Reduced-motion settings disable animation and pointer tilt. All tools, daily pages and policies share the design. Font, model, runtime and browser-test image licence notices ship beside those assets.
+The interface uses a warm paper, forest green, soft lime and pastel category palette, editorial serif hero typography, self-hosted Space Grotesk interface type, layered tool artwork and tactile hover states. Reduced-motion settings disable animation and pointer tilt. All tools, daily pages and policies share the design. Font, model, runtime and browser-test image licence notices ship beside those assets.
