@@ -11,8 +11,9 @@ const staging=join(temp,"out");
 await mkdir(staging,{recursive:true});
 async function unpack(key){
  const dir=join(temp,key);await mkdir(dir);
- const npm=process.platform==="win32"?"npm.cmd":"npm";
- const pack=JSON.parse(execFileSync(npm,["pack",versions[key],"--ignore-scripts","--json","--pack-destination",dir],{encoding:"utf8",maxBuffer:10*1024*1024}))[0];
+ const npm=process.env.npm_execpath?process.execPath:process.platform==="win32"?"npm.cmd":"npm";
+ const args=[...(process.env.npm_execpath?[process.env.npm_execpath]:[]),"pack",versions[key],"--ignore-scripts","--json","--pack-destination",dir];
+ const pack=JSON.parse(execFileSync(npm,args,{encoding:"utf8",maxBuffer:10*1024*1024}))[0];
  execFileSync("tar",["-xzf",join(dir,pack.filename),"-C",dir]);
  return join(dir,"package");
 }

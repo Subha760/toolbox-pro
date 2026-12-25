@@ -58,3 +58,5 @@ Local AI inference runs in a dedicated cancellable worker with a timeout; actual
 
 ## Document and media engines
 The build prepares pinned browser distributions of PDF.js and Tesseract.js from npm; no user files are sent to these suppliers. PDF compression and redaction rebuild raster pages, destroying original searchable text and interactive structure. Redaction requires review of every page. English OCR is local. Video compression is limited to silent clips, supported MediaRecorder codecs and two-minute duration. Photo editing exports PNG. All existing tools remain available. These new engines require successful build and real browser tests before release.
+
+Daily planner storage now migrates valid legacy records into IndexedDB, with a local recovery journal for interrupted writes and a fallback for browsers without IndexedDB. English, Hindi and Bengali are available for the navigation and selected homepage/workspace labels; individual tool text, policies and guides remain English. Firefox and WebKit smoke checks are configured separately from the full Chromium suite.

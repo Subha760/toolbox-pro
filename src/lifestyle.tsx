@@ -15,6 +15,7 @@ import {
 } from "./daily-engine.mjs";
 import {
   useDaily,
+  dailyStorageMode,
   newId,
   exportLocalData,
   validateBackup,
@@ -1287,6 +1288,7 @@ export function MySpace() {
     <div className="hub-panel my-space">
       <OfflinePrep />
       <h2>Your data, your device.</h2>
+      <p>Storage engine: {dailyStorageMode()}. Existing planner records migrate automatically.</p>
       <p>
         Backups include tasks, habits, expenses, shopping, meals, packing and
         hydration logs. They may contain private information; store them
@@ -1339,9 +1341,9 @@ export function MySpace() {
           </p>
           <button
             className="daily-primary"
-            onClick={() => {
+            onClick={async () => {
               try {
-                restoreBackup(pending);
+                await restoreBackup(pending);
                 setPending(null);
                 setStatus("Backup restored.");
               } catch (e) {
@@ -1366,9 +1368,9 @@ export function MySpace() {
         <div className="daily-actions">
           <button
             className="daily-danger"
-            onClick={() => {
+            onClick={async () => {
               try {
-                clearDaily();
+                await clearDaily();
                 setStatus("Daily-life data cleared.");
                 setConfirmClear(false);
               } catch {

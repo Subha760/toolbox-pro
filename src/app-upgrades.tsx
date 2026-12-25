@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { TOOL_LIST } from "./catalog";
 import { routeHref } from "./router";
+import { useLocale } from "./locale";
 import { toolSearchScore } from "./tool-search.mjs";
 import { ToolIcon } from "./tool-icons";
 import "./app-upgrades.css";
 
 export function QuickLaunch() {
+  const {t}=useLocale();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [online, setOnline] = useState(navigator.onLine);
@@ -55,7 +57,7 @@ export function QuickLaunch() {
           aria-haspopup="dialog"
           aria-label="Quick tool search"
         >
-          <span aria-hidden="true">⌕</span> Quick search <kbd>Ctrl K</kbd>
+          <span aria-hidden="true">⌕</span> {t("search")} <kbd>Ctrl K</kbd>
         </button>
       </div>
       <dialog
@@ -71,7 +73,7 @@ export function QuickLaunch() {
         }}
       >
         <div className="quick-heading">
-          <h2 id="quick-title">What do you need?</h2>
+          <h2 id="quick-title">{t("need")}</h2>
           <button
             aria-label="Close quick search"
             onClick={() => setOpen(false)}
@@ -102,7 +104,7 @@ export function QuickLaunch() {
             </a>
           ))}
           {!results.length && (
-            <p role="status">No matching tools. Try a shorter phrase.</p>
+            <p role="status">{t("noMatch")}</p>
           )}
         </div>
         <p className="quick-foot">

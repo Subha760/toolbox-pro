@@ -14,9 +14,11 @@ import {
 import { TOOL_LIST } from "./catalog";
 import { ToolIcon } from "./tool-icons";
 import { routeHref } from "./router";
+import { useLocale } from "./locale";
 import { toolSearchScore } from "./tool-search.mjs";
 
 export function HomeExperience() {
+  const {t}=useLocale();
   const [query, setQuery] = useState("");
   const [paused, setPaused] = useState(false);
   const stage = useRef<HTMLElement>(null);
@@ -48,19 +50,18 @@ export function HomeExperience() {
           <span /> {TOOL_LIST.length} TOOLS. ONE SIMPLE PLACE.
         </span>
         <h1>
-          Make room for
+          {t("headline")}
           <br />
-          <em>the good stuff.</em>
+          <em>{t("headline2")}</em>
         </h1>
         <p>
-          Resize a photo, merge a PDF, plan your day. Practical tools that get
-          out of your way.
+          {t("intro")}
         </p>
         <div className="experience-search">
           <Search size={21} />
           <input
             aria-label="Find a tool on the homepage"
-            placeholder="What would you like to do?"
+            placeholder={t("query")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -85,7 +86,7 @@ export function HomeExperience() {
           )}
         </div>
         <div className="experience-shortcuts">
-          <span>Try</span>
+          <span>{t("try")}</span>
           {["passport-photo-maker", "merge-pdf", "daily-planner"].map((id) => {
             const t = TOOL_LIST.find((t) => t.id === id)!;
             return (
@@ -101,15 +102,15 @@ export function HomeExperience() {
             Explore {TOOL_LIST.length} tools <ArrowUpRight size={19} />
           </a>
           <a href={routeHref("daily/")}>
-            Build your daily routine <ChevronRight size={17} />
+            {t("routine")} <ChevronRight size={17} />
           </a>
         </div>
         <div className="experience-trust">
           <span>
-            <ShieldCheck size={16} /> Files stay on your device
+            <ShieldCheck size={16} /> {t("privacy")}
           </span>
           <span>
-            <Zap size={16} /> Free to use
+            <Zap size={16} /> {t("free")}
           </span>
         </div>
       </div>

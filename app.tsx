@@ -30,6 +30,7 @@ import {
 import { LifestyleTool, DailyHub, MySpace } from "./src/lifestyle";
 import { StartupSoundButton } from "./src/startup";
 import { HomeExperience } from "./src/home-experience";
+import { useLocale, LanguageSelector } from "./src/locale";
 import { AdvancedStudio } from "./src/advanced-studio";
 const DocumentStudio = React.lazy(()=>import("./src/document-studio"));
 const MediaStudio = React.lazy(()=>import("./src/media-studio"));
@@ -4299,6 +4300,7 @@ function sampleFor(tool: ToolConfig) {
   return "Hello, Toolinger! Small tasks, sorted.\nTry a tool and make your day a little easier.";
 }
 function App() {
+  const {t}=useLocale();
   const route = useRoute();
   const lastFocusedRoute = useRef(route);
   useEffect(() => {
@@ -4627,10 +4629,10 @@ function App() {
           </a>
           <nav className="header-nav" aria-label="Main navigation">
             {[
-              ["", "Home"],
-              ["tools/", "Tools"],
-              ["daily/", "Daily life"],
-              ["guides/", "Guides"],
+              ["", t("home")],
+              ["tools/", t("tools")],
+              ["daily/", t("daily")],
+              ["guides/", t("guides")],
             ].map(([path, label]) => (
               <a
                 key={label}
@@ -4643,6 +4645,7 @@ function App() {
               </a>
             ))}
           </nav>
+          <LanguageSelector />
           <div className="header-search">
             <Icon name="search" size={18} />
             <input
@@ -4653,7 +4656,7 @@ function App() {
                 setSearch(e.target.value);
                 if (route !== "tools") navigate("tools");
               }}
-              placeholder="Find a tool…"
+              placeholder={t("find")}
               aria-label="Search tools"
             />
             <kbd>⌘ K</kbd>
@@ -4688,10 +4691,10 @@ function App() {
         {activeTool ? (
           <div className="workspace-layout page-width" data-tool-category={activeTool.category}>
             <nav className="workspace-breadcrumb" aria-label="Breadcrumb">
-              <a href={routeHref("tools/")}>All tools</a>
+              <a href={routeHref("tools/")}>{t("browse")}</a>
               <span>/</span>
               <a href={routeHref(`categories/${activeTool.category}/`)}>
-                {CATEGORY_LABELS[activeTool.category]}
+                {t(activeTool.category)}
               </a>
             </nav>
             <div className="workspace-title">
@@ -4699,14 +4702,14 @@ function App() {
                 <span className="workspace-tool-identity">
                   <ToolIcon tool={activeTool} size={24} />
                   <span className="eyeline">
-                    {CATEGORY_LABELS[activeTool.category]}
+                    {t(activeTool.category)}
                   </span>
                 </span>
                 <h1>{activeTool.name}</h1>
                 <p>{activeTool.description}</p>
               </div>
               <span className="privacy-badge">
-                <Icon name="shield" size={16} /> On your device
+                <Icon name="shield" size={16} /> {t("device")}
               </span>
             </div>
             <div className="workspace-grid">
@@ -4718,7 +4721,7 @@ function App() {
                     onClick={() => toggleFavourite(activeTool.id)}
                   >
                     <Icon name="star" size={16} />
-                    {favourites.includes(activeTool.id) ? "Saved" : "Save tool"}
+                    {favourites.includes(activeTool.id) ? t("stored") : t("save")}
                   </button>
                   <button
                     className="toolbar-button"
@@ -4737,7 +4740,7 @@ function App() {
                     }}
                   >
                     <Icon name="link" size={16} />
-                    Share link
+                    {t("share")}
                   </button>
                   <button
                     className="toolbar-button"
@@ -4747,7 +4750,7 @@ function App() {
                     }}
                   >
                     <Icon name="reset" size={16} />
-                    Reset
+                    {t("reset")}
                   </button>
                 </div>
                 {[
