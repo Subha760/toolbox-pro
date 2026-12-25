@@ -206,6 +206,17 @@ const icons = {
   "world-clock": Globe,
   "unit-price-comparison": Ruler,
   "packing-checklist": Luggage,
+  "batch-image-studio": Images,
+  "pdf-watermark-studio": Stamp,
+  "pdf-clean-copy": Files,
+  "csv-json-converter": Braces,
+  "jwt-inspector": KeyRound,
+  "text-diff": ArrowLeftRight,
+  "social-graphic-maker": Images,
+  "audio-trimmer": Timer,
+  "video-frame-export": FileImage,
+  "calendar-event-export": CalendarDays,
+  "srt-vtt-converter": Captions,
 };
 export function ToolIcon({
   tool,
@@ -214,6 +225,6 @@ export function ToolIcon({
   tool: ToolConfig;
   size?: number;
 }) {
-  const Symbol = icons[tool.id as keyof typeof icons];
+  const Symbol = icons[tool.id as keyof typeof icons] || Workflow;
   return <Symbol size={size} strokeWidth={1.7} aria-hidden="true" />;
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { TOOL_LIST } from "./catalog";
 import { routeHref } from "./router";
+import { toolSearchScore } from "./tool-search.mjs";
 import { ToolIcon } from "./tool-icons";
 import "./app-upgrades.css";
 
@@ -38,14 +39,7 @@ export function QuickLaunch() {
       trigger.current?.focus();
     }
   }, [open]);
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = TOOL_LIST.filter((t) =>
-    words.every((w) =>
-      `${t.name} ${t.description} ${t.keywords.join(" ")}`
-        .toLowerCase()
-        .includes(w),
-    ),
-  ).slice(0, 9);
+  const results = TOOL_LIST.map(t => ({t,score:toolSearchScore(t,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,9).map(x=>x.t);
   return (
     <>
       <div className="quick-dock">

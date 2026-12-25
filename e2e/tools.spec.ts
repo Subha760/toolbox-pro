@@ -314,6 +314,17 @@ for (const tool of tools.filter((t) => t.engine !== "lifestyle"))
           .fill("Hello Toolinger");
         await expect(output).not.toHaveValue("");
         break;
+      case "studio": {
+        await expect(panel.getByRole("button", {name:"Run Studio"})).toBeVisible();
+        if (["csv","jwt","diff","subtitle","graphic"].includes(tool.mode!)) {
+          await panel.getByRole("button", {name:"Run Studio"}).click();
+          await expect(panel.getByRole("button", {name:"Save file"})).toBeVisible();
+        } else {
+          await panel.getByRole("button", {name:"Run Studio"}).click();
+          await expect(panel.getByRole("status")).toContainText(/Choose a file|Enter a title/);
+        }
+        break;
+      }
       case "local-ai":
         await panel.getByRole("button", { name: "Run local AI" }).click();
         await expect(panel).toContainText("Enter some text first.");

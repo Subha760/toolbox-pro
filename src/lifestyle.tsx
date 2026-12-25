@@ -1214,6 +1214,7 @@ export function DailyHub() {
           <small>
             {active.filter((t) => t.due && t.due < today).length} overdue
           </small>
+          <progress aria-label="Task completion" value={tasks.filter(t=>t.done).length} max={Math.max(1,tasks.length)}/>
         </a>
         <a href={routeHref("tools/habit-tracker/")}>
           <span>Habits today</span>
@@ -1221,16 +1222,19 @@ export function DailyHub() {
             {done} / {habits.length}
           </strong>
           <small>Keep showing up</small>
+          <progress aria-label="Habit completion" value={done} max={Math.max(1,habits.length)}/>
         </a>
         <a href={routeHref("tools/hydration-tracker/")}>
           <span>Water logged</span>
           <strong>{ml} ml</strong>
           <small>Goal: {water.goal} ml</small>
+          <progress aria-label="Hydration progress" value={Math.min(ml,water.goal)} max={water.goal}/>
         </a>
         <a href={routeHref("tools/expense-tracker/")}>
           <span>Monthly spending</span>
           <strong>{money(spent, budget.currency)}</strong>
           <small>Budget: {money(budget.limit, budget.currency)}</small>
+          <progress aria-label="Monthly budget used" value={Math.min(spent,Math.max(1,budget.limit))} max={Math.max(1,budget.limit)}/>
         </a>
       </div>
       <div className="hub-columns">

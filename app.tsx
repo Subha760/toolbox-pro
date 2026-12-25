@@ -30,6 +30,8 @@ import {
 import { LifestyleTool, DailyHub, MySpace } from "./src/lifestyle";
 import { StartupSoundButton } from "./src/startup";
 import { HomeExperience } from "./src/home-experience";
+import { AdvancedStudio } from "./src/advanced-studio";
+import { toolSearchScore } from "./src/tool-search.mjs";
 import { QuickLaunch, EverydayCosts } from "./src/app-upgrades";
 import { useRoute, navigate, routeHref, assetUrl } from "./src/router";
 import { GUIDES } from "./src/guides";
@@ -408,9 +410,7 @@ const generateUuid = () => {
   if (cryptoObj?.getRandomValues) {
     cryptoObj.getRandomValues(bytes);
   } else {
-    for (let i = 0; i < bytes.length; i += 1) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
+    throw new Error("Secure random numbers are not available in this browser.");
   }
 
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -4063,6 +4063,7 @@ function LocalAiTool({ mode }: { mode: string }) {
       setResult("Enter some text first.");
       return;
     }
+    if (text.length > 12000 || second.length > 12000) { setResult("Limit each passage to 12,000 characters."); return; }
     if (mode === "similarity" && !second.trim()) {
       setResult("Enter both passages.");
       return;
@@ -4489,13 +4490,11 @@ function App() {
         (category === "favourites"
           ? favourites.includes(t.id)
           : t.category === category)) &&
-      `${t.name} ${t.description} ${t.keywords.join(" ")} ${CATEGORY_LABELS[t.category]}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+      toolSearchScore(t, search, CATEGORY_LABELS[t.category]) > 0,
   ).sort((a, b) =>
     sort === "az"
       ? a.name.localeCompare(b.name)
-      : Number(Boolean(community.tools[b.id]?.featured)) -
+      : (search.trim() ? toolSearchScore(b, search, CATEGORY_LABELS[b.category]) - toolSearchScore(a, search, CATEGORY_LABELS[a.category]) : 0) || Number(Boolean(community.tools[b.id]?.featured)) -
         Number(Boolean(community.tools[a.id]?.featured)),
   );
   const openTool = (id: string) => {
@@ -4629,6 +4628,8 @@ function App() {
         return <SocialTool mode={activeTool.mode ?? "caption"} />;
       case "local-ai":
         return <LocalAiTool mode={activeTool.mode ?? "sentiment"} />;
+      case "studio":
+        return <AdvancedStudio key={activeTool.id} mode={activeTool.mode || ""} />;
       case "lifestyle":
         return <LifestyleTool mode={activeTool.mode ?? "tasks"} />;
       default:

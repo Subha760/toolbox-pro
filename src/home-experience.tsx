@@ -14,6 +14,7 @@ import {
 import { TOOL_LIST } from "./catalog";
 import { ToolIcon } from "./tool-icons";
 import { routeHref } from "./router";
+import { toolSearchScore } from "./tool-search.mjs";
 
 export function HomeExperience() {
   const [query, setQuery] = useState("");
@@ -35,11 +36,7 @@ export function HomeExperience() {
     };
   }, []);
   const matches = query.trim()
-    ? TOOL_LIST.filter((t) =>
-        `${t.name} ${t.description}`
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-      ).slice(0, 5)
+    ? TOOL_LIST.map(t => ({t, score: toolSearchScore(t, query)})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
     : [];
   return (
     <section

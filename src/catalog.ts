@@ -12,7 +12,8 @@ export type CategoryId =
   | "youtube"
   | "ai"
   | "utility"
-  | "lifestyle";
+  | "lifestyle"
+  | "media";
 
 export type ToolEngine =
   | "text-transform"
@@ -44,7 +45,8 @@ export type ToolEngine =
   | "pdf"
   | "social"
   | "local-ai"
-  | "lifestyle";
+  | "lifestyle"
+  | "studio";
 
 export type ToolConfig = {
   id: string;
@@ -71,6 +73,7 @@ export const CATEGORY_LABELS: Record<CategoryId, string> = {
   ai: "Local AI Tools",
   utility: "Utility Tools",
   lifestyle: "Daily Life",
+  media: "Audio & Video",
 };
 
 export const TOOL_LIST: ToolConfig[] = [
@@ -220,4 +223,15 @@ export const TOOL_LIST: ToolConfig[] = [
   { id: "world-clock", name: "World Clock & Time Zones", category: "lifestyle", description: "Compare the current time across cities.", keywords: ["time", "cities", "timezone"], engine: "lifestyle", mode: "clock" },
   { id: "unit-price-comparison", name: "Unit Price Comparison", category: "lifestyle", description: "Compare package prices in matching units.", keywords: ["price", "value", "shopping"], engine: "lifestyle", mode: "price" },
   { id: "packing-checklist", name: "Packing Checklist", category: "lifestyle", description: "Prepare a reusable travel checklist.", keywords: ["travel", "packing", "checklist"], engine: "lifestyle", mode: "packing" },
+  { id: "batch-image-studio", name: "Batch Image Studio", category: "image", description: "Resize, compress and remove image metadata in one workflow.", keywords: ["batch"], engine: "studio", mode: "image-batch" },
+  { id: "pdf-watermark-studio", name: "PDF Watermark Studio", category: "pdf", description: "Add a visible text watermark to each PDF page.", keywords: ["watermark"], engine: "studio", mode: "pdf-watermark" },
+  { id: "pdf-clean-copy", name: "PDF Clean Copy", category: "pdf", description: "Copy pages into a new PDF without the original document-level metadata.", keywords: ["metadata"], engine: "studio", mode: "pdf-clean" },
+  { id: "csv-json-converter", name: "CSV to JSON Converter", category: "developer", description: "Convert quoted CSV tables to structured JSON.", keywords: ["csv"], engine: "studio", mode: "csv" },
+  { id: "jwt-inspector", name: "JWT Inspector", category: "developer", description: "Decode token header and claims locally without verifying signatures.", keywords: ["token"], engine: "studio", mode: "jwt" },
+  { id: "text-diff", name: "Text Difference Checker", category: "text", description: "Compare lines of two texts with visible additions and removals.", keywords: ["compare"], engine: "studio", mode: "diff" },
+  { id: "social-graphic-maker", name: "Social Graphic Maker", category: "instagram", description: "Create original square, portrait and landscape graphics.", keywords: ["graphic"], engine: "studio", mode: "graphic" },
+  { id: "audio-trimmer", name: "Audio Trimmer", category: "media", description: "Trim a locally decoded audio file and export WAV.", keywords: ["audio"], engine: "studio", mode: "audio" },
+  { id: "video-frame-export", name: "Video Frame Export", category: "media", description: "Extract a still image from a local video.", keywords: ["video"], engine: "studio", mode: "video" },
+  { id: "calendar-event-export", name: "Calendar Event Export", category: "lifestyle", description: "Create a calendar event file for your calendar app.", keywords: ["calendar"], engine: "studio", mode: "calendar" },
+  { id: "srt-vtt-converter", name: "Subtitle Format Converter", category: "media", description: "Convert SRT subtitles into WebVTT.", keywords: ["subtitle"], engine: "studio", mode: "subtitle" },
 ];
