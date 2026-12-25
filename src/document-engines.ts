@@ -7,7 +7,7 @@ export async function openPdf(file:File){
  pdfModule??=import(/* @vite-ignore */ url).catch(e=>{pdfModule=undefined;throw e;});
  const pdf=await pdfModule;pdf.GlobalWorkerOptions.workerSrc=absolute("pdf/pdf.worker.mjs");
  const task=pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false,cMapUrl:absolute("pdf/cmaps/"),cMapPacked:true,standardFontDataUrl:absolute("pdf/standard_fonts/"),wasmUrl:absolute("pdf/wasm/"),iccUrl:absolute("pdf/iccs/")});
- try{const doc=await task.promise;if(doc.numPages>50){await doc.destroy();throw Error("Choose a document with at most 50 pages.");}return doc;}catch(e){await task.destroy().catch(()=>{});throw e;}
+ try{const doc=await task.promise;if(doc.numPages>50)throw Error("Choose a document with at most 50 pages.");return doc;}catch(e){await task.destroy().catch(()=>{});throw e;}
 }
 export async function renderPage(doc:any,pageNumber:number,scale:number){
  const page=await doc.getPage(pageNumber),original=page.getViewport({scale:1}),viewport=page.getViewport({scale});

@@ -160,7 +160,7 @@ export function initDailyStorage(){
    for(const key of Object.keys(SCHEMAS)){try{if(legacyRead(key)!==undefined)localStorage.removeItem(DAILY_PREFIX+key);if(journals.has(key)&&localStorage.getItem(JOURNAL+key)===journals.get(key))localStorage.removeItem(JOURNAL+key);}catch{}}
    db.onversionchange=()=>db?.close();
    if(typeof BroadcastChannel!=="undefined"){channel=new BroadcastChannel("toolinger-daily-db");channel.onmessage=()=>{void queue.then(async()=>{if(!db)return;values=await loadSnapshot();for(const key of Object.keys(SCHEMAS)){const pending=journalRead(key);if(pending){if(pending.value===null)values.delete(key);else values.set(key,pending.value);}}changed();}).catch(()=>{});};}
-  }catch{db?.close();db=null;values.clear();for(const key of Object.keys(SCHEMAS)){const pending=journalRead(key),old=legacyRead(key);if(pending){if(pending.value!==null)values.set(key,pending.value);try{if(pending.value===null)localStorage.removeItem(DAILY_PREFIX+key);else localStorage.setItem(DAILY_PREFIX+key,JSON.stringify(pending.value));localStorage.removeItem(JOURNAL+key);}catch{}}else if(old!==undefined)values.set(key,old);}}
+  }catch{db?.close();db=null;for(const key of Object.keys(SCHEMAS)){const pending=journalRead(key),old=legacyRead(key);if(pending){if(pending.value!==null)values.set(key,pending.value);try{if(pending.value===null)localStorage.removeItem(DAILY_PREFIX+key);else localStorage.setItem(DAILY_PREFIX+key,JSON.stringify(pending.value));localStorage.removeItem(JOURNAL+key);}catch{}}else if(old!==undefined)values.set(key,old);}}
  })();
  return init;
 }

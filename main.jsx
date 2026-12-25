@@ -1,6 +1,7 @@
 import React from "react";
 import { StartupExperience } from "./src/startup";
 import { createRoot } from "react-dom/client";
+import { Capacitor } from "@capacitor/core";
 import { initDailyStorage } from "./src/storage";
 import { LocaleProvider } from "./src/locale";
 const App = React.lazy(() => import("./app.tsx"));
@@ -32,10 +33,11 @@ createRoot(document.getElementById("root")).render(
 }
 void mount();
 if (
+  !Capacitor.isNativePlatform() &&
   "serviceWorker" in navigator &&
   import.meta.env.PROD &&
   location.hostname !== "localhost"
 )
   window.addEventListener("load", () =>
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`),
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>{}),
   );

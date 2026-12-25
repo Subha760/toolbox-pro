@@ -22,7 +22,8 @@ export default function MediaStudio({mode}:{mode:string}){
      setResult(await canvasBlob(c));setProgress(100);setStatus("Photo ready. Compare it with the original.");}finally{bitmap.close();}
    }else{
     if(!accepted)throw Error("Confirm that this export removes audio.");
-    const v=video.current;if(!v||v.readyState<2||!Number.isFinite(v.duration)||v.duration>120||v.duration<=0)throw Error("Choose a browser-supported video of at most 120 seconds and wait for it to load.");
+    const candidate=video.current;if(!candidate||candidate.readyState<2||!Number.isFinite(candidate.duration)||candidate.duration>120||candidate.duration<=0)throw Error("Choose a browser-supported video of at most 120 seconds and wait for it to load.");
+    const v:HTMLVideoElement=candidate;
     if(typeof MediaRecorder==="undefined"||!HTMLCanvasElement.prototype.captureStream)throw Error("Video encoding is unavailable on this browser.");
     const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error("No supported video encoder.");
     const scale=Math.min(1,edge/Math.max(v.videoWidth,v.videoHeight)),canvas=document.createElement("canvas");canvas.width=Math.max(2,Math.floor(v.videoWidth*scale/2)*2);canvas.height=Math.max(2,Math.floor(v.videoHeight*scale/2)*2);const ctx=canvas.getContext("2d")!;
