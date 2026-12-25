@@ -223,6 +223,7 @@ const icons = {
   "pdf-ocr": TextSearch,
   "pdf-to-images": FileImage,
   "photo-editor": Crop,
+  "pdf-preserve-compress": Minimize2,
   "video-compress": Minimize2,
 };
 export function ToolIcon({

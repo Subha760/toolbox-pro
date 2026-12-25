@@ -3,9 +3,9 @@ import {mkdtemp,rm,mkdir,cp,readdir,writeFile,readFile,access} from "node:fs/pro
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 const target=resolve("public/vendor");
-const versions={pdf:"pdfjs-dist@5.7.284",ocr:"tesseract.js@6.0.1",core:"tesseract.js-core@6.0.0",eng:"@tesseract.js-data/eng@1.0.0"};
+const versions={pdf:"pdfjs-dist@5.7.284",ocr:"tesseract.js@6.0.1",core:"tesseract.js-core@6.0.0",eng:"@tesseract.js-data/eng@1.0.0",hin:"@tesseract.js-data/hin@1.0.0",ben:"@tesseract.js-data/ben@1.0.0"};
 const marker=JSON.stringify(versions);
-try{if(await readFile(join(target,"versions.json"),"utf8")===marker){await access(join(target,"pdf/pdf.mjs"));await access(join(target,"ocr/worker.min.js"));await access(join(target,"ocr/lang/eng.traineddata.gz"));process.exit(0);}}catch{}
+try{if(await readFile(join(target,"versions.json"),"utf8")===marker){await access(join(target,"pdf/pdf.mjs"));await access(join(target,"ocr/worker.min.js"));for(const lang of ["eng","hin","ben"])await access(join(target,"ocr/lang/"+lang+".traineddata.gz"));process.exit(0);}}catch{}
 const temp=await mkdtemp(join(tmpdir(),"toolinger-vendor-"));
 const staging=join(temp,"out");
 await mkdir(staging,{recursive:true});
@@ -28,10 +28,13 @@ try{
  await copyIf(join(ocr,"LICENSE"),join(staging,"ocr","LICENSE"));
  const core=await unpack("core");await mkdir(join(staging,"ocr/core"));
  for(const name of await readdir(core))if(/^tesseract-core.*\.(js|wasm)$/.test(name)||/^LICENSE/i.test(name))await cp(join(core,name),join(staging,"ocr/core",name));
- const eng=await unpack("eng");await mkdir(join(staging,"ocr/lang"));
- await cp(join(eng,"4.0.0_best_int/eng.traineddata.gz"),join(staging,"ocr/lang/eng.traineddata.gz"));
- await copyIf(join(eng,"LICENSE"),join(staging,"ocr/lang/LICENSE"));
- await writeFile(join(staging,"NOTICE.txt"),"PDF.js (Apache-2.0), Tesseract.js and Tesseract.js-core (Apache-2.0), Tesseract English data (Apache-2.0). Exact npm release versions in versions.json. See package licences and https://github.com/mozilla/pdf.js, https://github.com/naptha/tesseract.js and https://github.com/naptha/tessdata.\n");
+ await mkdir(join(staging,"ocr/lang"));
+ for(const lang of ["eng","hin","ben"]){
+  const dir=await unpack(lang);
+  await cp(join(dir,"4.0.0_best_int/"+lang+".traineddata.gz"),join(staging,"ocr/lang/"+lang+".traineddata.gz"));
+  await copyIf(join(dir,"LICENSE"),join(staging,"ocr/lang/LICENSE-"+lang));
+ }
+ await writeFile(join(staging,"NOTICE.txt"),"PDF.js (Apache-2.0), Tesseract.js and Tesseract.js-core (Apache-2.0), Tesseract English, Hindi and Bengali data (Apache-2.0). Exact npm release versions in versions.json. See package licences and https://github.com/mozilla/pdf.js, https://github.com/naptha/tesseract.js and https://github.com/naptha/tessdata.\n");
  await writeFile(join(staging,"versions.json"),marker);
  await rm(target,{recursive:true,force:true});await cp(staging,target,{recursive:true});
  console.log("Prepared pinned, same-origin document processing engines.");

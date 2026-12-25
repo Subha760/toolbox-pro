@@ -24,9 +24,10 @@ async function ocrModule(){
  ocrScript??=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=absolute("ocr/tesseract.min.js");script.onload=()=>w.Tesseract?resolve(w.Tesseract):reject(Error("OCR engine unavailable."));script.onerror=()=>{script.remove();reject(Error("OCR runtime could not load."));};document.head.append(script);}).catch(e=>{ocrScript=undefined;throw e;});
  return ocrScript;
 }
-export async function startOcr(logger:(progress:any)=>void){
+export async function startOcr(logger:(progress:any)=>void,language="eng"){
  const t=await ocrModule();
- return t.createWorker("eng",1,{workerPath:absolute("ocr/worker.min.js"),corePath:absolute("ocr/core/"),langPath:absolute("ocr/lang/"),workerBlobURL:false,logger});
+ if(!["eng","hin","ben","eng+hin","eng+ben"].includes(language))throw Error("Unsupported OCR language.");
+ return t.createWorker(language.split("+"),1,{workerPath:absolute("ocr/worker.min.js"),corePath:absolute("ocr/core/"),langPath:absolute("ocr/lang/"),workerBlobURL:false,logger});
 }
 export type Redaction={page:number;x:number;y:number;w:number;h:number};
 export function paintRedactions(canvas:HTMLCanvasElement,boxes:Redaction[],page:number){

@@ -238,9 +238,10 @@ export const TOOL_LIST: ToolConfig[] = [
   { id: "srt-vtt-converter", name: "Subtitle Format Converter", category: "media", description: "Convert SRT subtitles into WebVTT.", keywords: ["subtitle"], engine: "studio", mode: "subtitle" },
   { id: "pdf-raster-compress", name: "PDF Raster Compression", category: "pdf", description: "Rebuild pages as quality-controlled JPEG images to reduce scanned PDF size.", keywords: ["compress"], engine: "document-studio", mode: "compress" },
   { id: "pdf-redaction-studio", name: "PDF Redaction Studio", category: "pdf", description: "Mark sensitive areas and export a new flattened PDF without source objects.", keywords: ["redact"], engine: "document-studio", mode: "redact" },
-  { id: "image-ocr", name: "Image to Text OCR", category: "image", description: "Recognize printed English text on an image locally.", keywords: ["ocr"], engine: "document-studio", mode: "ocr-image" },
-  { id: "pdf-ocr", name: "PDF to Text OCR", category: "pdf", description: "Recognize English text on scanned PDF pages locally.", keywords: ["ocr"], engine: "document-studio", mode: "ocr-pdf" },
+  { id: "image-ocr", name: "Image to Text OCR", category: "image", description: "Recognize printed English, Hindi or Bengali text on an image locally.", keywords: ["ocr"], engine: "document-studio", mode: "ocr-image" },
+  { id: "pdf-ocr", name: "PDF to Text OCR", category: "pdf", description: "Recognize English, Hindi or Bengali text on scanned PDF pages locally.", keywords: ["ocr"], engine: "document-studio", mode: "ocr-pdf" },
   { id: "pdf-to-images", name: "PDF to Images", category: "pdf", description: "Render PDF pages as downloadable PNG images.", keywords: ["convert"], engine: "document-studio", mode: "images" },
   { id: "photo-editor", name: "Photo Editing Studio", category: "image", description: "Crop and adjust brightness, contrast, saturation and rotation.", keywords: ["edit"], engine: "media-studio", mode: "photo" },
-  { id: "video-compress", name: "Video Compression Studio", category: "media", description: "Re-encode video locally as smaller-resolution silent WebM or MP4.", keywords: ["video"], engine: "media-studio", mode: "video-compress" },
+  { id: "pdf-preserve-compress", name: "Text-Preserving PDF Compression", category: "pdf", description: "Optimize eligible JPEG images without rasterizing PDF text.", keywords: ["compress","searchable"], engine: "document-studio", mode: "preserve" },
+  { id: "video-compress", name: "Video Compression Studio", category: "media", description: "Re-encode video locally with optional audio preservation.", keywords: ["video"], engine: "media-studio", mode: "video-compress" },
 ];
