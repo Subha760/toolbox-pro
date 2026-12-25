@@ -66,3 +66,5 @@ Version 4.7.0 adds a pull-request Android debug build/lint/signature check and a
 Regression notes: category-size assertions derive from the catalogue, regular-expression checks permit safe engine-specific optimization, and PDF redaction tests inspect both rendered pixels and extracted text. Android CI explicitly installs platform-tools instead of the retired SDK tools package.
 
 Further document and media upgrades: local English/Hindi/Bengali OCR models, selective embedded JPEG recompression for searchable PDFs (signed PDFs rejected), and optional audio-preserving video recording with browser-dependent WebM/MP4 export. No compression method promises a smaller output for every source. Review results, especially specialized PDF features and media compatibility.
+
+All 153 tool titles now have explicit Hindi and Bengali translations, localized catalogue search, common navigation and workspace labels. Descriptions, advanced tool controls, policy bodies and guide bodies are still English; they are not represented as fully translated.

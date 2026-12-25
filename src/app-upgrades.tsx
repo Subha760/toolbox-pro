@@ -7,7 +7,7 @@ import { ToolIcon } from "./tool-icons";
 import "./app-upgrades.css";
 
 export function QuickLaunch() {
-  const {t}=useLocale();
+  const {t,toolName}=useLocale();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [online, setOnline] = useState(navigator.onLine);
@@ -41,7 +41,7 @@ export function QuickLaunch() {
       trigger.current?.focus();
     }
   }, [open]);
-  const results = TOOL_LIST.map(t => ({t,score:toolSearchScore(t,query)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,9).map(x=>x.t);
+  const results = TOOL_LIST.map(t => ({t,score:Math.max(toolSearchScore(t,query),toolSearchScore({...t,name:toolName(t)},query))})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,9).map(x=>x.t);
   return (
     <>
       <div className="quick-dock">
@@ -97,8 +97,8 @@ export function QuickLaunch() {
             >
               <ToolIcon tool={t} />
               <span>
-                <strong>{t.name}</strong>
-                <small>{t.description}</small>
+                <strong>{toolName(t)}</strong>
+                <small lang="en">{t.description}</small>
               </span>
               <span aria-hidden="true">↗</span>
             </a>

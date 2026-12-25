@@ -4300,7 +4300,7 @@ function sampleFor(tool: ToolConfig) {
   return "Hello, Toolinger! Small tasks, sorted.\nTry a tool and make your day a little easier.";
 }
 function App() {
-  const {t}=useLocale();
+  const {t,toolName,language}=useLocale();
   const route = useRoute();
   const lastFocusedRoute = useRef(route);
   useEffect(() => {
@@ -4361,7 +4361,7 @@ function App() {
         (category === "favourites"
           ? favourites.includes(t.id)
           : t.category === category)) &&
-      toolSearchScore(t, search, CATEGORY_LABELS[t.category]) > 0,
+      Math.max(toolSearchScore(t, search, CATEGORY_LABELS[t.category]),toolSearchScore({...t,name:toolName(t)},search,CATEGORY_LABELS[t.category])) > 0,
   ).sort((a, b) =>
     sort === "az"
       ? a.name.localeCompare(b.name)
@@ -4519,12 +4519,12 @@ function App() {
         </span>
         <span className="card-category">
           {community.tools[tool.id]?.featured ? "Featured · " : ""}
-          {CATEGORY_LABELS[tool.category].replace(" Tools", "")}
+          {language==="en"?CATEGORY_LABELS[tool.category].replace(" Tools", ""):t(tool.category)}
         </span>
-        <h3>{tool.name}</h3>
-        <p>{tool.description}</p>
+        <h3>{toolName(tool)}</h3>
+        <p lang="en">{tool.description}</p>
         <span className="card-action">
-          Open tool <Icon name="arrow" size={16} />
+          {t("open")} <Icon name="arrow" size={16} />
         </span>
       </a>
       <button
@@ -4548,7 +4548,7 @@ function App() {
           <span className="eyeline">PRACTICAL GUIDE</span>
           <h2>{g.title}</h2>
           <p>{g.description}</p>
-          <span className="text-link">Read the guide →</span>
+          <span className="text-link">{t("guideRead")}</span>
         </a>
       ))}
     </div>
@@ -4560,7 +4560,7 @@ function App() {
           <span className={`tool-icon category-${id}`}>
             <Icon name={CATEGORY_ICONS[id] ?? "spark"} />
           </span>
-          <h3>{label}</h3>
+          <h3>{t(id)}</h3>
           <span>
             {TOOL_LIST.filter((t) => t.category === id).length} tools →
           </span>
@@ -4705,15 +4705,16 @@ function App() {
                     {t(activeTool.category)}
                   </span>
                 </span>
-                <h1>{activeTool.name}</h1>
-                <p>{activeTool.description}</p>
+                <h1>{toolName(activeTool)}</h1>
+                <p lang="en">{activeTool.description}</p>
               </div>
               <span className="privacy-badge">
                 <Icon name="shield" size={16} /> {t("device")}
               </span>
             </div>
             <div className="workspace-grid">
-              <section className="workspace-tool" aria-label={activeTool.name}>
+              <section className="workspace-tool" aria-label={toolName(activeTool)}>
+                {language!=="en"&&<p className="locale-note">{t("localNote")}</p>}
                 <div className="workspace-toolbar">
                   <button
                     className={`toolbar-button ${favourites.includes(activeTool.id) ? "is-saved" : ""}`}
@@ -4770,7 +4771,7 @@ function App() {
                         setReset((n) => n + 1);
                       }}
                     >
-                      Try an example <Icon name="arrow" size={14} />
+                      {t("example")} <Icon name="arrow" size={14} />
                     </button>
                   </div>
                 ) : null}
@@ -4780,7 +4781,7 @@ function App() {
                   }
                 >
                   <ToolBoundary key={`${activeTool.id}-${reset}`}>
-                    <div data-testid="tool-content">
+                    <div data-testid="tool-content" lang="en">
                       {community.tools[activeTool.id]?.enabled === false ? (
                         <p role="status">
                           {community.tools[activeTool.id]?.message ||
@@ -4794,15 +4795,15 @@ function App() {
                 </SampleContext.Provider>
               </section>
               <aside className="workspace-help">
-                <h2>A little guidance</h2>
+                <h2>{t("help")}</h2>
                 <ol>
                   <li>
                     {activeTool.engine === "lifestyle"
-                      ? "Enter your plans or values."
-                      : "Enter content or choose a file."}
+                      ? t("plans")
+                      : t("enter")}
                   </li>
-                  <li>Adjust the options and run the tool.</li>
-                  <li>Review, then save or download.</li>
+                  <li>{t("adjust")}</li>
+                  <li>{t("review")}</li>
                 </ol>
                 <div className="help-note">
                   <Icon name="shield" />
@@ -4821,20 +4822,20 @@ function App() {
                 <a className="text-link" href={routeHref("contact/")}>
                   Report an issue →
                 </a>
-                <h2 className="related-heading">More to explore</h2>
+                <h2 className="related-heading">{t("more")}</h2>
                 {TOOL_LIST.filter(
                   (t) =>
                     t.category === activeTool.category &&
                     t.id !== activeTool.id,
                 )
                   .slice(0, 4)
-                  .map((t) => (
+                  .map((tool) => (
                     <a
                       className="related-tool"
-                      href={routeHref(`tools/${t.id}/`)}
-                      key={t.id}
+                      href={routeHref(`tools/${tool.id}/`)}
+                      key={tool.id}
                     >
-                      {t.name}
+                      {toolName(tool)}
                       <Icon name="arrow" size={15} />
                     </a>
                   ))}
@@ -5103,12 +5104,12 @@ function App() {
                 </span>
                 <h1>
                   {search
-                    ? "Search results"
+                    ? t("searchResults")
                     : category === "favourites"
-                      ? "Your saved tools"
+                      ? t("savedTitle")
                       : category === "all"
-                        ? "Find your next shortcut."
-                        : CATEGORY_LABELS[category as CategoryId]}
+                        ? t("directory")
+                        : t(category)}
                 </h1>
                 <p>
                   {category === "favourites"
@@ -5121,13 +5122,13 @@ function App() {
               <div className="directory-options">
                 <span className="tool-count">{tools.length} tools</span>
                 <label>
-                  Sort
+                  {t("sort")}
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
                   >
-                    <option value="popular">Featured first</option>
-                    <option value="az">Name A–Z</option>
+                    <option value="popular">{t("featured")}</option>
+                    <option value="az">{t("az")}</option>
                   </select>
                 </label>
               </div>
@@ -5139,14 +5140,14 @@ function App() {
                   href={routeHref("tools/")}
                 >
                   <Icon size={18} />
-                  All tools<span>{TOOL_LIST.length}</span>
+                  {t("browse")}<span>{TOOL_LIST.length}</span>
                 </a>
                 <a
                   className={category === "favourites" ? "selected" : ""}
                   href={routeHref("saved/")}
                 >
                   <Icon name="star" size={18} />
-                  Saved tools<span>{favourites.length}</span>
+                  {t("saved")}<span>{favourites.length}</span>
                 </a>
                 <div className="category-divider" />
                 {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
@@ -5157,7 +5158,7 @@ function App() {
                     aria-current={category === id ? "page" : undefined}
                   >
                     <Icon name={CATEGORY_ICONS[id] ?? "spark"} size={18} />
-                    {label}
+                    {t(id)}
                     <span>
                       {TOOL_LIST.filter((t) => t.category === id).length}
                     </span>
@@ -5167,7 +5168,7 @@ function App() {
               <div className="directory-content">
                 {!search && category === "all" && recent.length ? (
                   <div className="recent-row">
-                    <span>Recently opened</span>
+                    <span>{t("recent")}</span>
                     {recent.map((id) => {
                       const t = TOOL_LIST.find((t) => t.id === id);
                       return t ? (
@@ -5188,7 +5189,7 @@ function App() {
                     <h3>
                       {category === "favourites" && !search
                         ? "Keep your go-to tools close."
-                        : "No tools found."}
+                        : t("noTools")}
                     </h3>
                     <p>
                       {category === "favourites" && !search

@@ -18,7 +18,7 @@ import { useLocale } from "./locale";
 import { toolSearchScore } from "./tool-search.mjs";
 
 export function HomeExperience() {
-  const {t}=useLocale();
+  const {t,toolName}=useLocale();
   const [query, setQuery] = useState("");
   const [paused, setPaused] = useState(false);
   const stage = useRef<HTMLElement>(null);
@@ -38,7 +38,7 @@ export function HomeExperience() {
     };
   }, []);
   const matches = query.trim()
-    ? TOOL_LIST.map(t => ({t, score: toolSearchScore(t, query)})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
+    ? TOOL_LIST.map(t => ({t, score: Math.max(toolSearchScore(t, query),toolSearchScore({...t,name:toolName(t)},query))})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
     : [];
   return (
     <section
@@ -75,7 +75,7 @@ export function HomeExperience() {
                 matches.map((t) => (
                   <a key={t.id} href={routeHref(`tools/${t.id}/`)}>
                     <ToolIcon tool={t} size={21} />
-                    <span>{t.name}</span>
+                    <span>{toolName(t)}</span>
                     <ChevronRight size={16} />
                   </a>
                 ))
@@ -91,7 +91,7 @@ export function HomeExperience() {
             const t = TOOL_LIST.find((t) => t.id === id)!;
             return (
               <a key={id} href={routeHref(`tools/${id}/`)}>
-                {t.name}
+                {toolName(t)}
                 <ArrowUpRight size={13} />
               </a>
             );
