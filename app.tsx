@@ -30,6 +30,12 @@ import {
 import { LifestyleTool, DailyHub, MySpace } from "./src/lifestyle";
 import { StartupSoundButton } from "./src/startup";
 import { HomeExperience } from "./src/home-experience";
+import { useLocale, LanguageSelector } from "./src/locale";
+import { AdvancedStudio } from "./src/advanced-studio";
+const DocumentStudio = React.lazy(()=>import("./src/document-studio"));
+const MediaStudio = React.lazy(()=>import("./src/media-studio"));
+import { peekTransfer, clearTransfer } from "./src/local-transfer";
+import { toolSearchScore } from "./src/tool-search.mjs";
 import { QuickLaunch, EverydayCosts } from "./src/app-upgrades";
 import { useRoute, navigate, routeHref, assetUrl } from "./src/router";
 import { GUIDES } from "./src/guides";
@@ -408,9 +414,7 @@ const generateUuid = () => {
   if (cryptoObj?.getRandomValues) {
     cryptoObj.getRandomValues(bytes);
   } else {
-    for (let i = 0; i < bytes.length; i += 1) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
+    throw new Error("Secure random numbers are not available in this browser.");
   }
 
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -1417,23 +1421,51 @@ function RegexTool() {
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
 
+  const [busy, setBusy] = useState(false);
+  const job = useRef<{ worker: Worker; timer: number } | null>(null);
+  const stop = () => {
+    if (job.current) {
+      window.clearTimeout(job.current.timer);
+      job.current.worker.terminate();
+      job.current = null;
+    }
+  };
+  useEffect(() => () => {
+    if (job.current) {
+      window.clearTimeout(job.current.timer);
+      job.current.worker.terminate();
+      job.current = null;
+    }
+  }, []);
   const run = () => {
+    stop();
+    setError("");
+    setResult("");
+    if (pattern.length > 2000 || text.length > 200000) {
+      setError("Limit patterns to 2,000 characters and input to 200,000 characters.");
+      setBusy(false);
+      return;
+    }
     try {
-      const regex = new RegExp(pattern, flags);
-      const found = regex.global
-        ? Array.from(text.matchAll(regex))
-        : [regex.exec(text)].filter((match): match is RegExpExecArray =>
-            Boolean(match),
-          );
-      const matches = found.map(
-        (match, index) =>
-          `${index + 1}. ${JSON.stringify(match[0])} @ index ${match.index}`,
-      );
-      setResult(matches.length ? matches.join("\n") : "No match found.");
-      setError("");
+      const worker = new Worker(new URL("./src/regex-worker.js", import.meta.url), { type: "module" });
+      const finish = (message: string, output = "") => {
+        if (job.current?.worker !== worker) return;
+        stop();
+        setBusy(false);
+        setError(message);
+        setResult(output);
+      };
+      const timer = window.setTimeout(() => finish("Regex took too long. Try a simpler pattern."), 1500);
+      job.current = { worker, timer };
+      setBusy(true);
+      worker.onmessage = (event: MessageEvent<{ error?: string; result?: string }>) =>
+        finish(event.data.error || "", event.data.result || "");
+      worker.onerror = () => finish("Regex worker could not run.");
+      worker.postMessage({ pattern, flags, text });
     } catch {
-      setResult("");
-      setError("Invalid regex pattern or flags.");
+      stop();
+      setBusy(false);
+      setError("Regex worker is unavailable in this browser.");
     }
   };
 
@@ -1463,9 +1495,10 @@ function RegexTool() {
         placeholder="Test text"
       />
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={run} className={primaryBtn}>
-          Test Regex
+        <button type="button" onClick={run} className={primaryBtn} disabled={busy}>
+          {busy ? "Testing…" : "Test Regex"}
         </button>
+        {busy && <button type="button" onClick={() => { stop(); setBusy(false); setError("Regex cancelled."); }} className="toolbar-button">Cancel</button>}
         <CopyButton text={result} label="Copy Matches" />
       </div>
       {error ? (
@@ -2724,7 +2757,7 @@ function PdfTool({ mode }: { mode: string }) {
           "toolinger-compressed.pdf",
         );
         setInfo(
-          `Compressed PDF exported (${(bytes.byteLength / 1024).toFixed(1)} KB). Original: ${(first.size / 1024).toFixed(1)} KB.`,
+          `PDF re-saved (${(bytes.byteLength / 1024).toFixed(1)} KB). Original: ${(first.size / 1024).toFixed(1)} KB. ${bytes.byteLength < first.size ? "Size reduced." : "No size reduction; keep the original if size matters."}`,
         );
         return;
       }
@@ -2822,7 +2855,8 @@ function ImageTool({ mode }: { mode: string }) {
   const [busy, setBusy] = useState(false);
   const imageWorker = useRef<Worker | null>(null);
   useEffect(() => () => imageWorker.current?.terminate(), []);
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(()=>mode==="image-to-pdf"?peekTransfer("image-to-pdf"):[]);
+  useEffect(()=>{if(mode==="image-to-pdf")clearTransfer("image-to-pdf");},[mode]);
   const [resultUrl, setResultUrl] = useState("");
   const [resultText, setResultText] = useState("Select an image to begin.");
   const [quality, setQuality] = useState("0.8");
@@ -3980,176 +4014,39 @@ function PassportTool() {
   );
 }
 
-const localAiPipelines = new Map<string, Promise<any>>();
-
-function getLocalAiPipeline(task: string, model: string) {
-  const key = `${task}:${model}`;
-  if (!localAiPipelines.has(key)) {
-    localAiPipelines.set(
-      key,
-      import("@huggingface/transformers")
-        .then(({ pipeline, env }) => {
-          env.allowLocalModels = false;
-          env.useBrowserCache = true;
-          return pipeline(task as any, model, { dtype: "q8" });
-        })
-        .catch((error) => {
-          localAiPipelines.delete(key);
-          throw error;
-        }),
-    );
-  }
-  return localAiPipelines.get(key)!;
-}
-
-function cosine(a: ArrayLike<number>, b: ArrayLike<number>) {
-  let dot = 0,
-    aa = 0,
-    bb = 0;
-  for (let i = 0; i < Math.min(a.length, b.length); i += 1) {
-    dot += a[i] * b[i];
-    aa += a[i] ** 2;
-    bb += b[i] ** 2;
-  }
-  return dot / (Math.sqrt(aa) * Math.sqrt(bb) || 1);
-}
-
-function rowsFromTensor(tensor: any): number[][] {
-  const data = Array.from(tensor.data as ArrayLike<number>);
-  const rows = tensor.dims?.[0] || 1;
-  const width = data.length / rows;
-  return Array.from({ length: rows }, (_, row) =>
-    data.slice(row * width, (row + 1) * width),
-  );
-}
-
 function LocalAiTool({ mode }: { mode: string }) {
   const [text, setText] = useState(useContext(SampleContext));
   const [second, setSecond] = useState("");
   const [result, setResult] = useState("Your result will appear here.");
   const [busy, setBusy] = useState(false);
 
-  const run = async () => {
-    if (!text.trim()) {
-      setResult("Enter some text first.");
-      return;
-    }
-    if (mode === "similarity" && !second.trim()) {
-      setResult("Enter both passages.");
-      return;
-    }
-    setBusy(true);
-    setResult(
-      "Loading the compact model on this device. The first run may take a minute; later runs use the browser cache.",
-    );
-    try {
-      if (mode === "sentiment") {
-        const classifier = await getLocalAiPipeline(
-          "sentiment-analysis",
-          "Xenova/distilbert-base-uncased-finetuned-sst-2-english",
-        );
-        const output = await classifier(text.slice(0, 4000));
-        const best = Array.isArray(output) ? output[0] : output;
-        setResult(
-          `${String(best.label).replace("POSITIVE", "Positive").replace("NEGATIVE", "Negative")} · ${(best.score * 100).toFixed(1)}% confidence`,
-        );
-      } else {
-        const embed = await getLocalAiPipeline(
-          "feature-extraction",
-          "Xenova/all-MiniLM-L6-v2",
-        );
-        if (mode === "similarity") {
-          if (!second.trim()) throw new Error("Enter both passages.");
-          const vectors = rowsFromTensor(
-            await embed([text, second], { pooling: "mean", normalize: true }),
-          );
-          setResult(
-            `Semantic similarity: ${(Math.max(0, cosine(vectors[0], vectors[1])) * 100).toFixed(1)}%`,
-          );
-        } else if (mode === "summary") {
-          const sentences =
-            text
-              .match(/[^.!?]+[.!?]+|[^.!?]+$/g)
-              ?.map((item) => item.trim())
-              .filter(Boolean) ?? [];
-          if (sentences.length < 2)
-            throw new Error("Enter at least two sentences.");
-          const vectors = rowsFromTensor(
-            await embed(sentences.slice(0, 40), {
-              pooling: "mean",
-              normalize: true,
-            }),
-          );
-          const centroid = vectors[0].map(
-            (_, col) =>
-              vectors.reduce((sum, row) => sum + row[col], 0) / vectors.length,
-          );
-          const keep = Math.max(1, Math.ceil(vectors.length * 0.3));
-          const chosen = vectors
-            .map((row, index) => ({ index, score: cosine(row, centroid) }))
-            .sort((a, b) => b.score - a.score)
-            .slice(0, keep)
-            .sort((a, b) => a.index - b.index);
-          setResult(chosen.map(({ index }) => sentences[index]).join(" "));
-        } else {
-          const words = text.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?? [];
-          const stop = new Set([
-            "this",
-            "that",
-            "with",
-            "from",
-            "have",
-            "will",
-            "your",
-            "about",
-            "there",
-            "their",
-            "what",
-            "when",
-            "where",
-            "which",
-            "would",
-            "could",
-            "should",
-            "into",
-            "than",
-            "then",
-            "they",
-            "them",
-            "were",
-            "been",
-            "being",
-          ]);
-          const candidates = [
-            ...new Set(words.filter((word) => !stop.has(word))),
-          ].slice(0, 35);
-          if (!candidates.length)
-            throw new Error("Enter a longer English passage.");
-          const vectors = rowsFromTensor(
-            await embed([text.slice(0, 4000), ...candidates], {
-              pooling: "mean",
-              normalize: true,
-            }),
-          );
-          const ranked = candidates
-            .map((word, index) => ({
-              word,
-              score: cosine(vectors[0], vectors[index + 1]),
-            }))
-            .sort((a, b) => b.score - a.score)
-            .slice(0, 10);
-          setResult(ranked.map(({ word }) => word).join(", "));
-        }
-      }
-    } catch (error) {
-      setResult(
-        error instanceof Error
-          ? error.message
-          : "The local model could not run in this browser.",
-      );
-    } finally {
-      setBusy(false);
-    }
+  const workerRef=useRef<Worker|null>(null);
+  const timerRef=useRef<number|null>(null);
+  const stop=()=>{
+    if(timerRef.current!==null)window.clearTimeout(timerRef.current);
+    timerRef.current=null;
+    workerRef.current?.terminate();workerRef.current=null;
+  };
+  useEffect(()=>()=>{if(timerRef.current!==null)window.clearTimeout(timerRef.current);workerRef.current?.terminate();},[]);
+  const run=()=>{
+    if(!text.trim()){setResult("Enter some text first.");return;}
+    if(text.length>12000||second.length>12000){setResult("Limit each passage to 12,000 characters.");return;}
+    if(mode==="similarity"&&!second.trim()){setResult("Enter both passages.");return;}
+    setBusy(true);setResult("Loading or running the compact local model. You can cancel at any time.");
+    try{
+      const worker=workerRef.current||new Worker(new URL("./src/local-ai-worker.ts",import.meta.url),{type:"module"});
+      workerRef.current=worker;
+      const finish=(message:string,failed=false)=>{
+        if(workerRef.current!==worker)return;
+        if(timerRef.current!==null)window.clearTimeout(timerRef.current);timerRef.current=null;
+        if(failed)stop();
+        setBusy(false);setResult(message);
+      };
+      worker.onmessage=(event:MessageEvent<{result?:string;error?:string}>)=>finish(event.data.error||event.data.result||"No result returned.",Boolean(event.data.error));
+      worker.onerror=()=>finish("The local model worker failed. Check browser support and internet access for first use.",true);
+      timerRef.current=window.setTimeout(()=>finish("Local inference timed out. Try again with shorter text or a faster device.",true),180000);
+      worker.postMessage({mode,text,second});
+    }catch{stop();setBusy(false);setResult("Local AI workers are unavailable in this browser.");}
   };
 
   return (
@@ -4182,6 +4079,7 @@ function LocalAiTool({ mode }: { mode: string }) {
       >
         {busy ? "Running locally…" : "Run local AI"}
       </button>
+      {busy && <button type="button" className="toolbar-button" onClick={()=>{stop();setBusy(false);setResult("Local AI cancelled.");}}>Cancel local AI</button>}
       <div className={`${resultBox} whitespace-pre-wrap`} aria-live="polite">
         {result}
       </div>
@@ -4203,6 +4101,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   youtube: "play",
   ai: "spark",
   utility: "grid",
+  media: "play",
+  lifestyle: "grid",
 };
 function Icon({ name = "grid", size = 20 }: { name?: string; size?: number }) {
   const paths: Record<string, React.ReactNode> = {
@@ -4400,6 +4300,7 @@ function sampleFor(tool: ToolConfig) {
   return "Hello, Toolinger! Small tasks, sorted.\nTry a tool and make your day a little easier.";
 }
 function App() {
+  const {t,toolName,toolDescription,language}=useLocale();
   const route = useRoute();
   const lastFocusedRoute = useRef(route);
   useEffect(() => {
@@ -4430,17 +4331,17 @@ function App() {
   });
   const [sort, setSort] = useState("popular");
   const searchRef = useRef<HTMLInputElement>(null);
-  const activeTool = route.startsWith("tools/")
+  const activeTool = /^tools\/[a-z0-9-]+$/.test(route)
     ? TOOL_LIST.find((t) => t.id === route.split("/")[1])
     : undefined;
   const community = useCommunity(activeTool?.id);
-  const category = route.startsWith("categories/")
+  const category = /^categories\/[a-z0-9-]+$/.test(route)
     ? route.split("/")[1]
     : route === "saved"
       ? "favourites"
       : "all";
   const guide = GUIDES.find((g) => route === `guides/${g.slug}`);
-  const policy = LEGAL_CONTENT[route];
+  const policy = Object.hasOwn(LEGAL_CONTENT, route) ? LEGAL_CONTENT[route] : undefined;
   const known =
     [
       "",
@@ -4453,20 +4354,18 @@ function App() {
     ].includes(route) ||
     Boolean(activeTool) ||
     Boolean(guide) ||
-    (route.startsWith("categories/") && category in CATEGORY_LABELS);
+    (/^categories\/[a-z0-9-]+$/.test(route) && Object.hasOwn(CATEGORY_LABELS, category));
   const tools = TOOL_LIST.filter(
     (t) =>
       (category === "all" ||
         (category === "favourites"
           ? favourites.includes(t.id)
           : t.category === category)) &&
-      `${t.name} ${t.description} ${t.keywords.join(" ")} ${CATEGORY_LABELS[t.category]}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+      Math.max(toolSearchScore(t, search, CATEGORY_LABELS[t.category]),toolSearchScore({...t,name:toolName(t),description:toolDescription(t)},search,CATEGORY_LABELS[t.category])) > 0,
   ).sort((a, b) =>
     sort === "az"
       ? a.name.localeCompare(b.name)
-      : Number(Boolean(community.tools[b.id]?.featured)) -
+      : (search.trim() ? toolSearchScore(b, search, CATEGORY_LABELS[b.category]) - toolSearchScore(a, search, CATEGORY_LABELS[a.category]) : 0) || Number(Boolean(community.tools[b.id]?.featured)) -
         Number(Boolean(community.tools[a.id]?.featured)),
   );
   const openTool = (id: string) => {
@@ -4600,6 +4499,12 @@ function App() {
         return <SocialTool mode={activeTool.mode ?? "caption"} />;
       case "local-ai":
         return <LocalAiTool mode={activeTool.mode ?? "sentiment"} />;
+      case "document-studio":
+        return <React.Suspense fallback={<p role="status">Opening document studio…</p>}><DocumentStudio key={activeTool.id} mode={activeTool.mode || ""}/></React.Suspense>;
+      case "media-studio":
+        return <React.Suspense fallback={<p role="status">Opening media studio…</p>}><MediaStudio key={activeTool.id} mode={activeTool.mode || ""}/></React.Suspense>;
+      case "studio":
+        return <AdvancedStudio key={activeTool.id} mode={activeTool.mode || ""} />;
       case "lifestyle":
         return <LifestyleTool mode={activeTool.mode ?? "tasks"} />;
       default:
@@ -4614,12 +4519,12 @@ function App() {
         </span>
         <span className="card-category">
           {community.tools[tool.id]?.featured ? "Featured · " : ""}
-          {CATEGORY_LABELS[tool.category].replace(" Tools", "")}
+          {language==="en"?CATEGORY_LABELS[tool.category].replace(" Tools", ""):t(tool.category)}
         </span>
-        <h3>{tool.name}</h3>
-        <p>{tool.description}</p>
+        <h3>{toolName(tool)}</h3>
+        <p>{toolDescription(tool)}</p>
         <span className="card-action">
-          Open tool <Icon name="arrow" size={16} />
+          {t("open")} <Icon name="arrow" size={16} />
         </span>
       </a>
       <button
@@ -4643,7 +4548,7 @@ function App() {
           <span className="eyeline">PRACTICAL GUIDE</span>
           <h2>{g.title}</h2>
           <p>{g.description}</p>
-          <span className="text-link">Read the guide →</span>
+          <span className="text-link">{t("guideRead")}</span>
         </a>
       ))}
     </div>
@@ -4655,7 +4560,7 @@ function App() {
           <span className={`tool-icon category-${id}`}>
             <Icon name={CATEGORY_ICONS[id] ?? "spark"} />
           </span>
-          <h3>{label}</h3>
+          <h3>{t(id)}</h3>
           <span>
             {TOOL_LIST.filter((t) => t.category === id).length} tools →
           </span>
@@ -4724,10 +4629,10 @@ function App() {
           </a>
           <nav className="header-nav" aria-label="Main navigation">
             {[
-              ["", "Home"],
-              ["tools/", "Tools"],
-              ["daily/", "Daily life"],
-              ["guides/", "Guides"],
+              ["", t("home")],
+              ["tools/", t("tools")],
+              ["daily/", t("daily")],
+              ["guides/", t("guides")],
             ].map(([path, label]) => (
               <a
                 key={label}
@@ -4740,6 +4645,7 @@ function App() {
               </a>
             ))}
           </nav>
+          <LanguageSelector />
           <div className="header-search">
             <Icon name="search" size={18} />
             <input
@@ -4750,7 +4656,7 @@ function App() {
                 setSearch(e.target.value);
                 if (route !== "tools") navigate("tools");
               }}
-              placeholder="Find a tool…"
+              placeholder={t("find")}
               aria-label="Search tools"
             />
             <kbd>⌘ K</kbd>
@@ -4783,12 +4689,12 @@ function App() {
       )}
       <main id="main-content" tabIndex={-1}>
         {activeTool ? (
-          <div className="workspace-layout page-width">
+          <div className="workspace-layout page-width" data-tool-category={activeTool.category}>
             <nav className="workspace-breadcrumb" aria-label="Breadcrumb">
-              <a href={routeHref("tools/")}>All tools</a>
+              <a href={routeHref("tools/")}>{t("browse")}</a>
               <span>/</span>
               <a href={routeHref(`categories/${activeTool.category}/`)}>
-                {CATEGORY_LABELS[activeTool.category]}
+                {t(activeTool.category)}
               </a>
             </nav>
             <div className="workspace-title">
@@ -4796,18 +4702,19 @@ function App() {
                 <span className="workspace-tool-identity">
                   <ToolIcon tool={activeTool} size={24} />
                   <span className="eyeline">
-                    {CATEGORY_LABELS[activeTool.category]}
+                    {t(activeTool.category)}
                   </span>
                 </span>
-                <h1>{activeTool.name}</h1>
-                <p>{activeTool.description}</p>
+                <h1>{toolName(activeTool)}</h1>
+                <p>{toolDescription(activeTool)}</p>
               </div>
               <span className="privacy-badge">
-                <Icon name="shield" size={16} /> On your device
+                <Icon name="shield" size={16} /> {t("device")}
               </span>
             </div>
             <div className="workspace-grid">
-              <section className="workspace-tool" aria-label={activeTool.name}>
+              <section className="workspace-tool" aria-label={toolName(activeTool)}>
+                {language!=="en"&&<p className="locale-note">{t("localNote")}</p>}
                 <div className="workspace-toolbar">
                   <button
                     className={`toolbar-button ${favourites.includes(activeTool.id) ? "is-saved" : ""}`}
@@ -4815,7 +4722,7 @@ function App() {
                     onClick={() => toggleFavourite(activeTool.id)}
                   >
                     <Icon name="star" size={16} />
-                    {favourites.includes(activeTool.id) ? "Saved" : "Save tool"}
+                    {favourites.includes(activeTool.id) ? t("stored") : t("save")}
                   </button>
                   <button
                     className="toolbar-button"
@@ -4834,7 +4741,7 @@ function App() {
                     }}
                   >
                     <Icon name="link" size={16} />
-                    Share link
+                    {t("share")}
                   </button>
                   <button
                     className="toolbar-button"
@@ -4844,7 +4751,7 @@ function App() {
                     }}
                   >
                     <Icon name="reset" size={16} />
-                    Reset
+                    {t("reset")}
                   </button>
                 </div>
                 {[
@@ -4864,7 +4771,7 @@ function App() {
                         setReset((n) => n + 1);
                       }}
                     >
-                      Try an example <Icon name="arrow" size={14} />
+                      {t("example")} <Icon name="arrow" size={14} />
                     </button>
                   </div>
                 ) : null}
@@ -4874,7 +4781,7 @@ function App() {
                   }
                 >
                   <ToolBoundary key={`${activeTool.id}-${reset}`}>
-                    <div data-testid="tool-content">
+                    <div data-testid="tool-content" lang="en">
                       {community.tools[activeTool.id]?.enabled === false ? (
                         <p role="status">
                           {community.tools[activeTool.id]?.message ||
@@ -4888,15 +4795,15 @@ function App() {
                 </SampleContext.Provider>
               </section>
               <aside className="workspace-help">
-                <h2>A little guidance</h2>
+                <h2>{t("help")}</h2>
                 <ol>
                   <li>
                     {activeTool.engine === "lifestyle"
-                      ? "Enter your plans or values."
-                      : "Enter content or choose a file."}
+                      ? t("plans")
+                      : t("enter")}
                   </li>
-                  <li>Adjust the options and run the tool.</li>
-                  <li>Review, then save or download.</li>
+                  <li>{t("adjust")}</li>
+                  <li>{t("review")}</li>
                 </ol>
                 <div className="help-note">
                   <Icon name="shield" />
@@ -4915,20 +4822,20 @@ function App() {
                 <a className="text-link" href={routeHref("contact/")}>
                   Report an issue →
                 </a>
-                <h2 className="related-heading">More to explore</h2>
+                <h2 className="related-heading">{t("more")}</h2>
                 {TOOL_LIST.filter(
                   (t) =>
                     t.category === activeTool.category &&
                     t.id !== activeTool.id,
                 )
                   .slice(0, 4)
-                  .map((t) => (
+                  .map((tool) => (
                     <a
                       className="related-tool"
-                      href={routeHref(`tools/${t.id}/`)}
-                      key={t.id}
+                      href={routeHref(`tools/${tool.id}/`)}
+                      key={tool.id}
                     >
-                      {t.name}
+                      {toolName(tool)}
                       <Icon name="arrow" size={15} />
                     </a>
                   ))}
@@ -4937,7 +4844,7 @@ function App() {
             <section className="tool-explainer">
               <h2>Make the most of {activeTool.name.toLowerCase()}</h2>
               <p>
-                {activeTool.description}{" "}
+                {toolDescription(activeTool)}{" "}
                 {activeTool.engine === "lifestyle"
                   ? "Persistent planners save on this browser. Calculator results are temporary; use their download controls to keep them."
                   : "Processing runs on your device. Keep original files and check exported results before sharing them."}
@@ -5197,12 +5104,12 @@ function App() {
                 </span>
                 <h1>
                   {search
-                    ? "Search results"
+                    ? t("searchResults")
                     : category === "favourites"
-                      ? "Your saved tools"
+                      ? t("savedTitle")
                       : category === "all"
-                        ? "Find your next shortcut."
-                        : CATEGORY_LABELS[category as CategoryId]}
+                        ? t("directory")
+                        : t(category)}
                 </h1>
                 <p>
                   {category === "favourites"
@@ -5215,13 +5122,13 @@ function App() {
               <div className="directory-options">
                 <span className="tool-count">{tools.length} tools</span>
                 <label>
-                  Sort
+                  {t("sort")}
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
                   >
-                    <option value="popular">Featured first</option>
-                    <option value="az">Name A–Z</option>
+                    <option value="popular">{t("featured")}</option>
+                    <option value="az">{t("az")}</option>
                   </select>
                 </label>
               </div>
@@ -5233,14 +5140,14 @@ function App() {
                   href={routeHref("tools/")}
                 >
                   <Icon size={18} />
-                  All tools<span>{TOOL_LIST.length}</span>
+                  {t("browse")}<span>{TOOL_LIST.length}</span>
                 </a>
                 <a
                   className={category === "favourites" ? "selected" : ""}
                   href={routeHref("saved/")}
                 >
                   <Icon name="star" size={18} />
-                  Saved tools<span>{favourites.length}</span>
+                  {t("saved")}<span>{favourites.length}</span>
                 </a>
                 <div className="category-divider" />
                 {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
@@ -5251,7 +5158,7 @@ function App() {
                     aria-current={category === id ? "page" : undefined}
                   >
                     <Icon name={CATEGORY_ICONS[id] ?? "spark"} size={18} />
-                    {label}
+                    {t(id)}
                     <span>
                       {TOOL_LIST.filter((t) => t.category === id).length}
                     </span>
@@ -5261,7 +5168,7 @@ function App() {
               <div className="directory-content">
                 {!search && category === "all" && recent.length ? (
                   <div className="recent-row">
-                    <span>Recently opened</span>
+                    <span>{t("recent")}</span>
                     {recent.map((id) => {
                       const t = TOOL_LIST.find((t) => t.id === id);
                       return t ? (
@@ -5282,7 +5189,7 @@ function App() {
                     <h3>
                       {category === "favourites" && !search
                         ? "Keep your go-to tools close."
-                        : "No tools found."}
+                        : t("noTools")}
                     </h3>
                     <p>
                       {category === "favourites" && !search

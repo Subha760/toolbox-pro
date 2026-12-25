@@ -4,7 +4,7 @@ test("homepage search opens a real tool and animation can be paused", async ({
 }) => {
   await page.goto("./");
   await expect(
-    page.getByRole("heading", { name: "Less busywork. More living." }),
+    page.getByRole("heading", { name: "Make room for the good stuff." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Pause motion" }).click();
   await expect(

@@ -17,6 +17,7 @@ type Data = {
 };
 const sections = [
   "Overview",
+  "System health",
   "Visitors",
   "Tools",
   "Reports",
@@ -155,6 +156,7 @@ export default function Admin() {
                 {toast}
               </p>
             )}
+            {tab === "System health" && <section className="owner-panel"><h2>Operational checks</h2><p>Owner API responded with dashboard data. Catalogue: {TOOL_LIST.length} tools. Browser connection: {navigator.onLine ? "online" : "offline"}.</p><p>These checks do not establish public uptime or verify app-store acceptance.</p><p><a href="https://github.com/Subha760/toolbox-pro/actions" target="_blank" rel="noreferrer">Build and release history ↗</a></p><button onClick={()=>void load()}>Refresh API data</button></section>}
             {tab === "Overview" && (
               <>
                 <div className="owner-stats">

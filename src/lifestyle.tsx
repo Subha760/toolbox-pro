@@ -1,4 +1,5 @@
 import { saveDownload } from "./download";
+import { OfflinePrep } from "./offline-prep";
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
   localDay,
@@ -14,6 +15,7 @@ import {
 } from "./daily-engine.mjs";
 import {
   useDaily,
+  dailyStorageMode,
   newId,
   exportLocalData,
   validateBackup,
@@ -1214,6 +1216,7 @@ export function DailyHub() {
           <small>
             {active.filter((t) => t.due && t.due < today).length} overdue
           </small>
+          <progress aria-label="Task completion" value={tasks.filter(t=>t.done).length} max={Math.max(1,tasks.length)}/>
         </a>
         <a href={routeHref("tools/habit-tracker/")}>
           <span>Habits today</span>
@@ -1221,16 +1224,19 @@ export function DailyHub() {
             {done} / {habits.length}
           </strong>
           <small>Keep showing up</small>
+          <progress aria-label="Habit completion" value={done} max={Math.max(1,habits.length)}/>
         </a>
         <a href={routeHref("tools/hydration-tracker/")}>
           <span>Water logged</span>
           <strong>{ml} ml</strong>
           <small>Goal: {water.goal} ml</small>
+          <progress aria-label="Hydration progress" value={Math.min(ml,water.goal)} max={water.goal}/>
         </a>
         <a href={routeHref("tools/expense-tracker/")}>
           <span>Monthly spending</span>
           <strong>{money(spent, budget.currency)}</strong>
           <small>Budget: {money(budget.limit, budget.currency)}</small>
+          <progress aria-label="Monthly budget used" value={Math.min(spent,Math.max(1,budget.limit))} max={Math.max(1,budget.limit)}/>
         </a>
       </div>
       <div className="hub-columns">
@@ -1280,7 +1286,9 @@ export function MySpace() {
     [confirmClear, setConfirmClear] = useState(false);
   return (
     <div className="hub-panel my-space">
+      <OfflinePrep />
       <h2>Your data, your device.</h2>
+      <p>Storage engine: {dailyStorageMode()}. Existing planner records migrate automatically.</p>
       <p>
         Backups include tasks, habits, expenses, shopping, meals, packing and
         hydration logs. They may contain private information; store them
@@ -1333,9 +1341,9 @@ export function MySpace() {
           </p>
           <button
             className="daily-primary"
-            onClick={() => {
+            onClick={async () => {
               try {
-                restoreBackup(pending);
+                await restoreBackup(pending);
                 setPending(null);
                 setStatus("Backup restored.");
               } catch (e) {
@@ -1360,9 +1368,9 @@ export function MySpace() {
         <div className="daily-actions">
           <button
             className="daily-danger"
-            onClick={() => {
+            onClick={async () => {
               try {
-                clearDaily();
+                await clearDaily();
                 setStatus("Daily-life data cleared.");
                 setConfirmClear(false);
               } catch {

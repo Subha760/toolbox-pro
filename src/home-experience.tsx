@@ -14,8 +14,11 @@ import {
 import { TOOL_LIST } from "./catalog";
 import { ToolIcon } from "./tool-icons";
 import { routeHref } from "./router";
+import { useLocale } from "./locale";
+import { toolSearchScore } from "./tool-search.mjs";
 
 export function HomeExperience() {
+  const {t,toolName,toolDescription}=useLocale();
   const [query, setQuery] = useState("");
   const [paused, setPaused] = useState(false);
   const stage = useRef<HTMLElement>(null);
@@ -35,11 +38,7 @@ export function HomeExperience() {
     };
   }, []);
   const matches = query.trim()
-    ? TOOL_LIST.filter((t) =>
-        `${t.name} ${t.description}`
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-      ).slice(0, 5)
+    ? TOOL_LIST.map(t => ({t, score: Math.max(toolSearchScore(t, query),toolSearchScore({...t,name:toolName(t),description:toolDescription(t)},query))})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
     : [];
   return (
     <section
@@ -48,22 +47,21 @@ export function HomeExperience() {
     >
       <div className="experience-copy">
         <span className="experience-label">
-          <span /> YOUR EVERYDAY SUPERPOWER
+          <span /> {TOOL_LIST.length} TOOLS. ONE SIMPLE PLACE.
         </span>
         <h1>
-          Less busywork.
+          {t("headline")}
           <br />
-          <em>More living.</em>
+          <em>{t("headline2")}</em>
         </h1>
         <p>
-          Your photos, files and daily plans. One beautifully simple toolkit to
-          move things forward.
+          {t("intro")}
         </p>
         <div className="experience-search">
           <Search size={21} />
           <input
             aria-label="Find a tool on the homepage"
-            placeholder="What would you like to do?"
+            placeholder={t("query")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -77,7 +75,7 @@ export function HomeExperience() {
                 matches.map((t) => (
                   <a key={t.id} href={routeHref(`tools/${t.id}/`)}>
                     <ToolIcon tool={t} size={21} />
-                    <span>{t.name}</span>
+                    <span>{toolName(t)}</span>
                     <ChevronRight size={16} />
                   </a>
                 ))
@@ -88,12 +86,12 @@ export function HomeExperience() {
           )}
         </div>
         <div className="experience-shortcuts">
-          <span>Try</span>
+          <span>{t("try")}</span>
           {["passport-photo-maker", "merge-pdf", "daily-planner"].map((id) => {
             const t = TOOL_LIST.find((t) => t.id === id)!;
             return (
               <a key={id} href={routeHref(`tools/${id}/`)}>
-                {t.name}
+                {toolName(t)}
                 <ArrowUpRight size={13} />
               </a>
             );
@@ -104,15 +102,15 @@ export function HomeExperience() {
             Explore {TOOL_LIST.length} tools <ArrowUpRight size={19} />
           </a>
           <a href={routeHref("daily/")}>
-            Build your daily routine <ChevronRight size={17} />
+            {t("routine")} <ChevronRight size={17} />
           </a>
         </div>
         <div className="experience-trust">
           <span>
-            <ShieldCheck size={16} /> Files stay on your device
+            <ShieldCheck size={16} /> {t("privacy")}
           </span>
           <span>
-            <Zap size={16} /> Free to use
+            <Zap size={16} /> {t("free")}
           </span>
         </div>
       </div>
@@ -140,18 +138,18 @@ export function HomeExperience() {
             >
               <defs>
                 <linearGradient id="portrait-sky" x2="1" y2="1">
-                  <stop stopColor="#b5cbff" />
-                  <stop offset="1" stopColor="#eee5ff" />
+                  <stop stopColor="#bad6c9" />
+                  <stop offset="1" stopColor="#e6eee3" />
                 </linearGradient>
               </defs>
               <rect width="220" height="220" fill="url(#portrait-sky)" />
               <circle cx="176" cy="40" r="62" fill="#ffffff" opacity=".25" />
-              <path d="M38 220c0-50 29-78 72-78s72 28 72 78" fill="#394579" />
+              <path d="M38 220c0-50 29-78 72-78s72 28 72 78" fill="#365c55" />
               <path d="M93 120h34v34c-7 12-27 12-34 0" fill="#bf825f" />
               <ellipse cx="110" cy="88" rx="40" ry="49" fill="#dca782" />
               <path
                 d="M68 87c-12-69 88-83 85-9-17-1-42-12-53-27-6 20-18 26-32 36"
-                fill="#292535"
+                fill="#303e3a"
               />
               <path
                 d="M89 92h8m27 0h8"

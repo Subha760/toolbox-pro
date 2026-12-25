@@ -8,6 +8,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4173/toolbox-pro/",
     headless: true,
+    browserName: process.env.TOOLINGER_BROWSER === "firefox" ? "firefox" : process.env.TOOLINGER_BROWSER === "webkit" ? "webkit" : "chromium",
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? {
           executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,

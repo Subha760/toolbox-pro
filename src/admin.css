@@ -374,3 +374,15 @@
 .owner-brand {
   max-width: 100%;
 }
+
+/* Light editorial owner workspace, without changing authentication or controls. */
+.owner-app {background:#f7f7f2;color:#202c2a}
+.owner-rail {background:#fff;color:#202c2a;border-right:1px solid #dce3dc}
+.owner-brand,.owner-brand span {color:#16634e}
+.owner-brand small,.owner-rail button,.owner-rail>a:not(.owner-brand) {color:#53655e}
+.owner-rail button.selected {background:#e2efe5;color:#16634e}
+.owner-main button:hover:not(:disabled) {background:#e2efe5;border-color:#16634e}
+.owner-stats article:first-child {background:#e1efbc;color:#244d37}
+.owner-stats article:first-child span {color:#405d29}
+.owner-stats article,.owner-panel {border-color:#dce3dc}
+.owner-app :is(a,button,input,select,textarea):focus-visible {outline:2px solid #16634e;outline-offset:3px}

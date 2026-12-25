@@ -1,12 +1,12 @@
 {
-  "name": "Toolinger \u2014 Your everyday toolbox",
+  "name": "Toolinger — Your everyday toolbox",
   "short_name": "Toolinger",
   "description": "Private browser utilities with optional on-device AI.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#f6f8fc",
-  "theme_color": "#10105c",
+  "background_color": "#f7f7f2",
+  "theme_color": "#16634e",
   "icons": [
     {
       "src": "./toolinger-logo.svg",

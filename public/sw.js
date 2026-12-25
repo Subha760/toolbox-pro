@@ -1,5 +1,11 @@
 const CACHE = "toolinger-v7";
 const SHELL = ["./", "./manifest.webmanifest", "./toolinger-logo.svg"];
+const OFFLINE_ASSETS = /* OFFLINE_ASSETS */ [];
+self.addEventListener("message", event => {
+  if(event.data?.type!=="PREPARE_OFFLINE"||!event.ports[0])return;
+  const port=event.ports[0];
+  event.waitUntil((async()=>{try{const cache=await caches.open(CACHE);let count=0;for(const asset of OFFLINE_ASSETS){const url=new URL(asset,self.registration.scope);if(!(await cache.match(url)))await cache.add(url);port.postMessage({progress:++count,total:OFFLINE_ASSETS.length});}port.postMessage({done:true});}catch{port.postMessage({error:"Offline download could not finish. Check connection and available storage."});}})());
+});
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL))),
 );

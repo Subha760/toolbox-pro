@@ -44,3 +44,9 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          timeout: 900000
+      - name: Check public deployment
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 10 https://tools.choicematrix.in/routes.json -o /tmp/toolinger-routes.json
+          node -e 'const routes = require("/tmp/toolinger-routes.json"); if (!Array.isArray(routes) || !routes.some(r => r.path === "tools/passport-photo-maker")) process.exit(1)'

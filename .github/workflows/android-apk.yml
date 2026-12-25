@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['app.tsx', 'main.jsx', 'src/**', 'public/**', 'package*.json', 'styles.css', 'capacitor.config.ts', 'scripts/prepare-android.mjs', '.github/workflows/android-apk.yml']
+    paths: ['app.tsx', 'main.jsx', 'src/**', 'public/**', 'package*.json', 'styles.css', 'capacitor.config.ts', 'scripts/**', '.github/workflows/android-apk.yml']
 permissions:
   contents: read
 jobs:

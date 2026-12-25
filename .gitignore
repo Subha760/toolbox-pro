@@ -32,3 +32,5 @@ android-owner/
 local.properties
 
 owner-shell/
+
+/public/vendor/

@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { TOOL_LIST } from "./catalog";
 import { routeHref } from "./router";
+import { useLocale } from "./locale";
+import { toolSearchScore } from "./tool-search.mjs";
 import { ToolIcon } from "./tool-icons";
 import "./app-upgrades.css";
 
 export function QuickLaunch() {
+  const {t,toolName,toolDescription}=useLocale();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [online, setOnline] = useState(navigator.onLine);
@@ -38,14 +41,7 @@ export function QuickLaunch() {
       trigger.current?.focus();
     }
   }, [open]);
-  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const results = TOOL_LIST.filter((t) =>
-    words.every((w) =>
-      `${t.name} ${t.description} ${t.keywords.join(" ")}`
-        .toLowerCase()
-        .includes(w),
-    ),
-  ).slice(0, 9);
+  const results = TOOL_LIST.map(t => ({t,score:Math.max(toolSearchScore(t,query),toolSearchScore({...t,name:toolName(t),description:toolDescription(t)},query))})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,9).map(x=>x.t);
   return (
     <>
       <div className="quick-dock">
@@ -61,7 +57,7 @@ export function QuickLaunch() {
           aria-haspopup="dialog"
           aria-label="Quick tool search"
         >
-          <span aria-hidden="true">⌕</span> Quick search <kbd>Ctrl K</kbd>
+          <span aria-hidden="true">⌕</span> {t("search")} <kbd>Ctrl K</kbd>
         </button>
       </div>
       <dialog
@@ -77,7 +73,7 @@ export function QuickLaunch() {
         }}
       >
         <div className="quick-heading">
-          <h2 id="quick-title">What do you need?</h2>
+          <h2 id="quick-title">{t("need")}</h2>
           <button
             aria-label="Close quick search"
             onClick={() => setOpen(false)}
@@ -101,14 +97,14 @@ export function QuickLaunch() {
             >
               <ToolIcon tool={t} />
               <span>
-                <strong>{t.name}</strong>
-                <small>{t.description}</small>
+                <strong>{toolName(t)}</strong>
+                <small>{toolDescription(t)}</small>
               </span>
               <span aria-hidden="true">↗</span>
             </a>
           ))}
           {!results.length && (
-            <p role="status">No matching tools. Try a shorter phrase.</p>
+            <p role="status">{t("noMatch")}</p>
           )}
         </div>
         <p className="quick-foot">

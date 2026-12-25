@@ -2,8 +2,8 @@ import { readFile, writeFile, copyFile, mkdir } from "node:fs/promises";
 const path = "android/app/build.gradle";
 let gradle = await readFile(path, "utf8");
 gradle = gradle
-  .replace(/versionCode \d+/, "versionCode 40006")
-  .replace(/versionName "[^"]+"/, 'versionName "4.6.0"');
+  .replace(/versionCode \d+/, "versionCode 40007")
+  .replace(/versionName "[^"]+"/, 'versionName "4.7.0"');
 if (!gradle.includes("TOOLINGER_KEYSTORE")) {
   gradle = gradle
     .replace(
@@ -62,7 +62,7 @@ await writeFile(
 );
 await writeFile(
   "android/app/src/main/res/drawable/ic_launcher_background.xml",
-  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#10105c"/></shape>',
+  '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#16634e"/></shape>',
 );
 console.log(
   "Android release version, brand icons and secure signing configuration prepared.",

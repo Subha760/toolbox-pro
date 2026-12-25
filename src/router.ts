@@ -5,11 +5,14 @@ export const assetUrl = (name: string) => routeHref(name);
 export function currentRoute() {
   const legacy = location.hash.match(/^#\/?([a-z0-9-]+)$/);
   if (legacy && legacy[1] !== "main-content") return `tools/${legacy[1]}`;
-  return decodeURI(
-    location.pathname.startsWith(BASE)
-      ? location.pathname.slice(BASE.length)
-      : location.pathname.replace(/^\//, ""),
-  ).replace(/^\/+|\/+$/g, "");
+  const path = location.pathname.startsWith(BASE)
+    ? location.pathname.slice(BASE.length)
+    : location.pathname.replace(/^\//, "");
+  try {
+    return decodeURI(path).replace(/^\/+|\/+$/g, "");
+  } catch {
+    return "__invalid-route__";
+  }
 }
 export function navigate(path: string, replace = false) {
   history[replace ? "replaceState" : "pushState"](
