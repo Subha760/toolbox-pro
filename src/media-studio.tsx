@@ -39,7 +39,7 @@ export default function MediaStudio({mode}:{mode:string}){
      recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(chunks.reduce((n,c)=>n+c.size,0)>80*1024*1024)fail();};
      recorder.onerror=()=>{cleanup();reject(Error("Video encoder failed."));};
      recorder.onstop=()=>{cleanup();cancelled?reject(Error("Video compression cancelled or exceeded the output limit.")):resolve(new Blob(chunks,{type:recorder.mimeType}));};
-     const draw=()=>{ctx.drawImage(v,0,0,canvas.width,canvas.height);setProgress(Math.min(99,Math.round(v.currentTime/v.duration*100)));frame=requestAnimationFrame(draw);};
+     const draw=()=>{if(recorder.state==="inactive"||cancelled)return;ctx.drawImage(v,0,0,canvas.width,canvas.height);setProgress(Math.min(99,Math.round(v.currentTime/v.duration*100)));frame=requestAnimationFrame(draw);};
      try{ctx.drawImage(v,0,0,canvas.width,canvas.height);recorder.start(500);v.addEventListener("ended",finish);v.addEventListener("error",fail);timer=window.setTimeout(fail,Math.ceil(v.duration*1000)+20000);void v.play().then(draw).catch(fail);}catch(e){cleanup();reject(e);}
     });
     setResult(blob);setProgress(100);setStatus("Silent video ready. Original "+Math.ceil(file.size/1024)+" KB; output "+Math.ceil(blob.size/1024)+" KB. "+(blob.size<file.size?"Size reduced.":"Output not smaller."));

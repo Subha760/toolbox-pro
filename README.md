@@ -62,3 +62,5 @@ The build prepares pinned browser distributions of PDF.js and Tesseract.js from 
 Daily planner storage now migrates valid legacy records into IndexedDB, with a local recovery journal for interrupted writes and a fallback for browsers without IndexedDB. English, Hindi and Bengali are available for the navigation and selected homepage/workspace labels; individual tool text, policies and guides remain English. Firefox and WebKit smoke checks are configured separately from the full Chromium suite.
 
 Version 4.7.0 adds a pull-request Android debug build/lint/signature check and a dedicated real local-AI inference job. The older published 4.6.0 packages and store publishing workflows are not replaced automatically by this branch. New signed release packages require a separate verified release.
+
+Regression notes: category-size assertions derive from the catalogue, regular-expression checks permit safe engine-specific optimization, and PDF redaction tests inspect both rendered pixels and extracted text. Android CI explicitly installs platform-tools instead of the retired SDK tools package.
