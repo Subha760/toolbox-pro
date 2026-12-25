@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from "react";
 import {saveDownload} from "./download";
-import {csvToJson,jwtInspect,diffLines,srtToVtt,calendarFile,wavBytes} from "./studio-engine.mjs";
+import {csvToJson,jwtInspect,diffLines,srtToVtt,calendarFile,wavBytes,zipFiles} from "./studio-engine.mjs";
+import { stageTransfer } from "./local-transfer";
+import { navigate } from "./router";
 import "./advanced-studio.css";
 const imageBlob=(canvas:HTMLCanvasElement,type="image/png",quality=.85)=>new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Export failed.")),type,quality));
 const textModes=["csv","jwt","diff","subtitle"];
@@ -59,5 +61,6 @@ export function AdvancedStudio({mode}:{mode:string}){
  {mode==="pdf-clean"&&<p>Document-level metadata is not carried into the new document. Page content and embedded objects may still contain sensitive information. This is not redaction.</p>}
  <div className="advanced-actions"><button className="daily-primary" disabled={busy} onClick={run}>{busy?"Processing…":"Run Studio"}</button>{busy&&mode==="image-batch"&&<button className="daily-secondary" onClick={()=>{cancelled.current=true;setStatus("Cancelling after current image…");}}>Cancel batch</button>}</div></div>
  <div className="advanced-output"><h2>Review & export</h2><progress value={progress} max={100}/><p role="status">{status||"Results appear here after processing."}</p>{textModes.includes(mode)&&<textarea aria-label="Studio result" readOnly value={result}/>}
+ {mode==="image-batch"&&outputs.length>0&&<div className="advanced-actions"><button className="daily-secondary" onClick={async()=>{try{saveDownload(await zipFiles(outputs),"toolinger-images.zip");}catch(e){setStatus(e instanceof Error?e.message:"ZIP export failed.");}}}>Save all as ZIP</button><button className="daily-primary" onClick={()=>{stageTransfer("image-to-pdf",outputs.map(o=>new File([o.blob],o.name,{type:o.blob.type})));navigate("tools/image-to-pdf");}}>Continue to Image to PDF</button></div>}
  {outputs.map(o=><div className="advanced-file" key={o.name}><span>{o.name}<small>{Math.ceil(o.blob.size/1024)} KB</small></span><button className="daily-secondary" onClick={()=>saveDownload(o.blob,o.name)}>Save file</button></div>)}</div></div></section>;
 }

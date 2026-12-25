@@ -78,3 +78,4 @@
 }
 
 .daily-dashboard-stats progress{width:100%;height:8px;accent-color:var(--accent);margin-top:8px}.card-media,[data-tool-category="media"]{--category-tint:#dbe8fa;--category-accent:#315981}.workspace-layout[data-tool-category="developer"] textarea,.workspace-layout[data-tool-category="text"] textarea{font-family:ui-monospace,monospace;line-height:1.65}.workspace-layout[data-tool-category="finance"] input,.workspace-layout[data-tool-category="health"] input,.workspace-layout[data-tool-category="converter"] input{font-variant-numeric:tabular-nums}.workspace-layout:is([data-tool-category="facebook"],[data-tool-category="instagram"],[data-tool-category="youtube"]) .workspace-title{border-left-color:#884b56}
+.offline-prep{margin-bottom:24px;padding:16px}.offline-prep h3{margin-top:0}

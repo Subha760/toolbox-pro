@@ -1,4 +1,5 @@
 import { saveDownload } from "./download";
+import { OfflinePrep } from "./offline-prep";
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
   localDay,
@@ -1284,6 +1285,7 @@ export function MySpace() {
     [confirmClear, setConfirmClear] = useState(false);
   return (
     <div className="hub-panel my-space">
+      <OfflinePrep />
       <h2>Your data, your device.</h2>
       <p>
         Backups include tasks, habits, expenses, shopping, meals, packing and

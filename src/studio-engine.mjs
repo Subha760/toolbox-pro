@@ -34,3 +34,20 @@ export function wavBytes(buffer,start,end){
  str(0,"RIFF");v.setUint32(4,bytes.byteLength-8,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,frames*channels*2,true);
  const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));let p=44;for(let i=from;i<to;i++)for(const d of data){const n=Math.max(-1,Math.min(1,d[i]));v.setInt16(p,n<0?n*32768:n*32767,true);p+=2;}return bytes;
 }
+
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+export function crc32(bytes){let crc=0xffffffff;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
+export async function zipFiles(files){
+ if(!files.length||files.length>100||files.reduce((n,f)=>n+f.blob.size,0)>64*1024*1024)throw Error("ZIP requires 1–100 files under 64 MB total.");
+ const enc=new TextEncoder(),local=[],central=[];let offset=0,centralSize=0;
+ const block=(size)=>{const b=new Uint8Array(size);return [b,new DataView(b.buffer)];};
+ for(const file of files){
+  const name=enc.encode(file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,180)||"file"),data=new Uint8Array(await file.blob.arrayBuffer()),crc=crc32(data);
+  const [h,v]=block(30);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);
+  local.push(h,name,data);
+  const [c,w]=block(46);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,name.length,true);w.setUint32(42,offset,true);
+  central.push(c,name);centralSize+=c.length+name.length;offset+=h.length+name.length+data.length;
+ }
+ const [end,v]=block(22);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);
+ return new Blob([...local,...central,end],{type:"application/zip"});
+}
