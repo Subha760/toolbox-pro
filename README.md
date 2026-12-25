@@ -68,3 +68,5 @@ Regression notes: category-size assertions derive from the catalogue, regular-ex
 Further document and media upgrades: local English/Hindi/Bengali OCR models, selective embedded JPEG recompression for searchable PDFs (signed PDFs rejected), and optional audio-preserving video recording with browser-dependent WebM/MP4 export. No compression method promises a smaller output for every source. Review results, especially specialized PDF features and media compatibility.
 
 All 153 tool titles now have explicit Hindi and Bengali translations, localized catalogue search, common navigation and workspace labels. Descriptions, advanced tool controls, policy bodies and guide bodies are still English; they are not represented as fully translated.
+
+All 153 catalogue descriptions are now also translated in Hindi and Bengali. Search includes localized titles and descriptions, while preserving English search and stable links. Detailed tool controls and long-form legal/guide content still require review and translation.

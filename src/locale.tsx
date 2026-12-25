@@ -1,5 +1,5 @@
 import React,{createContext,useContext,useEffect,useState} from "react";
-import {TOOL_TITLES} from "./catalog-locales";
+import {TOOL_TITLES, TOOL_DESCRIPTIONS} from "./catalog-locales";
 import type {ToolConfig} from "./catalog";
 export type Language="en"|"hi"|"bn";
 const dictionary={
@@ -47,5 +47,5 @@ export function LocaleProvider({children}:{children:React.ReactNode}){
  const t=(key:string)=>Object.hasOwn(dictionary,key)?dictionary[key as Key][index[language]]:key;
  return <Context.Provider value={{language,setLanguage,t}}>{children}</Context.Provider>;
 }
-export function useLocale(){const context=useContext(Context);const toolName=(tool:ToolConfig)=>context.language==="en"?tool.name:TOOL_TITLES[tool.id]?.[context.language==="hi"?0:1]||tool.name;return {...context,toolName};}
+export function useLocale(){const context=useContext(Context);const toolName=(tool:ToolConfig)=>context.language==="en"?tool.name:TOOL_TITLES[tool.id]?.[context.language==="hi"?0:1]||tool.name;const toolDescription=(tool:ToolConfig)=>context.language==="en"?tool.description:TOOL_DESCRIPTIONS[tool.id]?.[context.language==="hi"?0:1]||tool.description;return {...context,toolName,toolDescription};}
 export function LanguageSelector(){const {language,setLanguage}=useLocale();return <label className="language-selector"><span className="sr-only">Interface language</span><select aria-label="Interface language" title="Navigation and tool titles; some detailed controls remain English" value={language} onChange={e=>setLanguage(e.target.value as Language)}><option value="en">EN</option><option value="hi">हिंदी</option><option value="bn">বাংলা</option></select></label>;}

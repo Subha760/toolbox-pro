@@ -4300,7 +4300,7 @@ function sampleFor(tool: ToolConfig) {
   return "Hello, Toolinger! Small tasks, sorted.\nTry a tool and make your day a little easier.";
 }
 function App() {
-  const {t,toolName,language}=useLocale();
+  const {t,toolName,toolDescription,language}=useLocale();
   const route = useRoute();
   const lastFocusedRoute = useRef(route);
   useEffect(() => {
@@ -4361,7 +4361,7 @@ function App() {
         (category === "favourites"
           ? favourites.includes(t.id)
           : t.category === category)) &&
-      Math.max(toolSearchScore(t, search, CATEGORY_LABELS[t.category]),toolSearchScore({...t,name:toolName(t)},search,CATEGORY_LABELS[t.category])) > 0,
+      Math.max(toolSearchScore(t, search, CATEGORY_LABELS[t.category]),toolSearchScore({...t,name:toolName(t),description:toolDescription(t)},search,CATEGORY_LABELS[t.category])) > 0,
   ).sort((a, b) =>
     sort === "az"
       ? a.name.localeCompare(b.name)
@@ -4522,7 +4522,7 @@ function App() {
           {language==="en"?CATEGORY_LABELS[tool.category].replace(" Tools", ""):t(tool.category)}
         </span>
         <h3>{toolName(tool)}</h3>
-        <p lang="en">{tool.description}</p>
+        <p>{toolDescription(tool)}</p>
         <span className="card-action">
           {t("open")} <Icon name="arrow" size={16} />
         </span>
@@ -4706,7 +4706,7 @@ function App() {
                   </span>
                 </span>
                 <h1>{toolName(activeTool)}</h1>
-                <p lang="en">{activeTool.description}</p>
+                <p>{toolDescription(activeTool)}</p>
               </div>
               <span className="privacy-badge">
                 <Icon name="shield" size={16} /> {t("device")}
@@ -4844,7 +4844,7 @@ function App() {
             <section className="tool-explainer">
               <h2>Make the most of {activeTool.name.toLowerCase()}</h2>
               <p>
-                {activeTool.description}{" "}
+                {toolDescription(activeTool)}{" "}
                 {activeTool.engine === "lifestyle"
                   ? "Persistent planners save on this browser. Calculator results are temporary; use their download controls to keep them."
                   : "Processing runs on your device. Keep original files and check exported results before sharing them."}

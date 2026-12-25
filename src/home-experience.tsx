@@ -18,7 +18,7 @@ import { useLocale } from "./locale";
 import { toolSearchScore } from "./tool-search.mjs";
 
 export function HomeExperience() {
-  const {t,toolName}=useLocale();
+  const {t,toolName,toolDescription}=useLocale();
   const [query, setQuery] = useState("");
   const [paused, setPaused] = useState(false);
   const stage = useRef<HTMLElement>(null);
@@ -38,7 +38,7 @@ export function HomeExperience() {
     };
   }, []);
   const matches = query.trim()
-    ? TOOL_LIST.map(t => ({t, score: Math.max(toolSearchScore(t, query),toolSearchScore({...t,name:toolName(t)},query))})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
+    ? TOOL_LIST.map(t => ({t, score: Math.max(toolSearchScore(t, query),toolSearchScore({...t,name:toolName(t),description:toolDescription(t)},query))})).filter(x => x.score > 0).sort((a,b) => b.score-a.score).slice(0,5).map(x => x.t)
     : [];
   return (
     <section
