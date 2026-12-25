@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-pages.mjs",
+    "build": "node scripts/prepare-document-engines.mjs && vite build && node scripts/build-pages.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test test/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build",

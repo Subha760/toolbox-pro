@@ -217,6 +217,13 @@ const icons = {
   "video-frame-export": FileImage,
   "calendar-event-export": CalendarDays,
   "srt-vtt-converter": Captions,
+  "pdf-raster-compress": Minimize2,
+  "pdf-redaction-studio": Eraser,
+  "image-ocr": TextSearch,
+  "pdf-ocr": TextSearch,
+  "pdf-to-images": FileImage,
+  "photo-editor": Crop,
+  "video-compress": Minimize2,
 };
 export function ToolIcon({
   tool,

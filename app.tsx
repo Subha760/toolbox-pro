@@ -31,6 +31,8 @@ import { LifestyleTool, DailyHub, MySpace } from "./src/lifestyle";
 import { StartupSoundButton } from "./src/startup";
 import { HomeExperience } from "./src/home-experience";
 import { AdvancedStudio } from "./src/advanced-studio";
+const DocumentStudio = React.lazy(()=>import("./src/document-studio"));
+const MediaStudio = React.lazy(()=>import("./src/media-studio"));
 import { peekTransfer, clearTransfer } from "./src/local-transfer";
 import { toolSearchScore } from "./src/tool-search.mjs";
 import { QuickLaunch, EverydayCosts } from "./src/app-upgrades";
@@ -4495,6 +4497,10 @@ function App() {
         return <SocialTool mode={activeTool.mode ?? "caption"} />;
       case "local-ai":
         return <LocalAiTool mode={activeTool.mode ?? "sentiment"} />;
+      case "document-studio":
+        return <React.Suspense fallback={<p role="status">Opening document studio…</p>}><DocumentStudio key={activeTool.id} mode={activeTool.mode || ""}/></React.Suspense>;
+      case "media-studio":
+        return <React.Suspense fallback={<p role="status">Opening media studio…</p>}><MediaStudio key={activeTool.id} mode={activeTool.mode || ""}/></React.Suspense>;
       case "studio":
         return <AdvancedStudio key={activeTool.id} mode={activeTool.mode || ""} />;
       case "lifestyle":

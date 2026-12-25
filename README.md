@@ -1,6 +1,6 @@
 # Toolinger
 
-145 free browser tools for images, PDFs, text, developer tasks, health, finance, conversions, social media and on-device AI.
+152 free browser tools for images, PDFs, text, developer tasks, health, finance, conversions, social media and on-device AI.
 
 Live site: https://subha760.github.io/toolbox-pro/
 
@@ -27,7 +27,7 @@ PDF, QR, formatting and AI libraries load when needed. A service worker provides
 
 ## Pages and daily-life tools
 
-The production build generates 179 standalone pages: home, directory, categories, individual tools, daily dashboard, saved tools, guides, backups and eight policy pages. Each page has canonical metadata; policies and guides remain readable without JavaScript. See `dist/routes.json`, `dist/sitemap.xml` and `scripts/build-pages.mjs`. The GitHub project build uses `/toolbox-pro/`; production CI builds root-path assets for `https://tools.choicematrix.in/`. Development uses `/`.
+The production build generates 186 standalone pages: home, directory, categories, individual tools, daily dashboard, saved tools, guides, backups and eight policy pages. Each page has canonical metadata; policies and guides remain readable without JavaScript. See `dist/routes.json`, `dist/sitemap.xml` and `scripts/build-pages.mjs`. The GitHub project build uses `/toolbox-pro/`; production CI builds root-path assets for `https://tools.choicematrix.in/`. Development uses `/`.
 
 Fourteen daily-life tools include tasks, habits, expenses, shopping, focus sessions, hydration, meal planning, savings, bill splitting, recipe scaling, date arithmetic, world clocks, unit prices and packing lists. Saved data stays in local storage on this device. My space exports JSON backups and validates imported sections before asking users to restore. Meal ingredients feed the shared shopping list. Monetary calculations use integer cents; timers use elapsed deadlines. Image filters use a dedicated Web Worker.
 
@@ -45,7 +45,7 @@ Pushes to `main` run the GitHub Pages workflow. It checks types, unit tests, pro
 
 ## Test limits
 
-Browser coverage exercises all 145 tools with sample input or, for the four local text AI tools, their empty-input validation. Model inference is network- and device-dependent and is checked separately. Print dialogs, official passport acceptance, every possible file format, and every browser/device are not guaranteed by automated checks.
+Browser coverage exercises all 152 tools with sample input or, for the four local text AI tools, their empty-input validation. Model inference is network- and device-dependent and is checked separately. Print dialogs, official passport acceptance, every possible file format, and every browser/device are not guaranteed by automated checks.
 
 ## Workbench visual identity
 
@@ -55,3 +55,6 @@ The interface uses a warm paper, forest green, soft lime and pastel category pal
 Eleven new local studios cover batch image re-encoding, PDF watermarking and clean copies, CSV/JSON, JWT inspection (not verification), line comparison, social graphics, audio trimming to WAV, video frame capture, calendar export and SRT/WebVTT. Media support depends on browser codecs. The batch workflow outputs separate files or a ZIP and can hand results to Image to PDF in memory; no original files are overwritten. Deploy the updated Cloudflare tool allowlist separately before expecting community controls for the new tools.
 
 Local AI inference runs in a dedicated cancellable worker with a timeout; actual first-run model compatibility still needs browser/device testing. My space offers optional offline preparation of small app assets, excluding large runtimes and models.
+
+## Document and media engines
+The build prepares pinned browser distributions of PDF.js and Tesseract.js from npm; no user files are sent to these suppliers. PDF compression and redaction rebuild raster pages, destroying original searchable text and interactive structure. Redaction requires review of every page. English OCR is local. Video compression is limited to silent clips, supported MediaRecorder codecs and two-minute duration. Photo editing exports PNG. All existing tools remain available. These new engines require successful build and real browser tests before release.
